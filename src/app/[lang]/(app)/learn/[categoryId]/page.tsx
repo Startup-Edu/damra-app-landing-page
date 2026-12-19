@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function BackLink({ locale, label }: { locale: Locale; label: string }) {
   return (
-    <Link href={`/${locale}/learn`} className="caption flex items-center gap-1 text-link">
+    <Link href={`/${locale}/learn`} className="caption flex min-h-11 items-center gap-1 text-link">
       <ChevronLeft size={16} aria-hidden />
       {label}
     </Link>
@@ -136,7 +136,7 @@ async function Content({ params, searchParams, locale, t }: CategoryPageProps & 
       {roadmap.roadmapNodes.length === 0 ? (
         <EmptyState icon="inbox" title={t.learn.noLevels} description={t.learn.noLevelsDesc} />
       ) : (
-        <ol className="grid gap-3 pb-6 lg:grid-cols-2 lg:items-start">
+        <ol className="grid grid-cols-1 gap-3 pb-6 lg:grid-cols-2 lg:items-start">
           {roadmap.roadmapNodes.map((node) => (
             <li key={node.id}>
               <Card>

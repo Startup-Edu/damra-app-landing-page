@@ -60,7 +60,7 @@ export function FeaturedContestCard({ contest, locale, t }: FeaturedContestCardP
         <ArrowRight size={16} aria-hidden />
       </Link>
 
-      <Link href={`/${locale}/contests`} className="caption mt-3 flex items-center justify-center gap-1 text-link">
+      <Link href={`/${locale}/contests`} className="caption mt-1 flex min-h-11 items-center justify-center gap-1 text-link">
         {t.contests.seeAll}
         <ArrowRight size={14} aria-hidden />
       </Link>

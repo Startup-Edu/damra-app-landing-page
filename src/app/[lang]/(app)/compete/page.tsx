@@ -78,7 +78,7 @@ export default async function CompetePage({ searchParams }: { searchParams: Quer
         <Suspense fallback={null}>
           <OpenBattles locale={locale} t={t} />
         </Suspense>
-        <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
           <section className="flex flex-col gap-3">
             <h2 className="h4 text-ink">{t.battles.title}</h2>
             <Card>

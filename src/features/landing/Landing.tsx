@@ -47,7 +47,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
           <span className="h3 mr-auto font-bold text-ink">{t.appName}</span>
           <nav aria-label={l.nav.label} className="mr-4 hidden gap-6 lg:flex">
             {keysOf(sections).map((id) => (
-              <a key={id} href={`#${id}`} className="label text-ink-muted hover:text-ink">
+              <a key={id} href={`#${id}`} className="label py-2 text-ink-muted hover:text-ink">
                 {sections[id]}
               </a>
             ))}
@@ -106,7 +106,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
         </Section>
 
         <Section title={l.steps.title}>
-          <ol className="grid gap-8 md:grid-cols-3 md:gap-12">
+          <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-12">
             {[l.steps.one, l.steps.two, l.steps.three].map((step, i) => (
               <li key={step.title}>
                 <span className="text-primary-text [font:var(--text-display)]" aria-hidden>
@@ -137,7 +137,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
         </Section>
 
         <Section title={l.bilingual.title} lead={l.bilingual.lead}>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {[
               { lang: "km", name: "ខ្មែរ", question: bilingual.question.questionTextKh, why: bilingual.explanationKh },
               { lang: "en", name: "English", question: bilingual.question.questionTextEn, why: bilingual.explanationEn },

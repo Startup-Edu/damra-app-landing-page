@@ -59,7 +59,7 @@ export function DeleteAccount({ locale, t }: Props) {
         <form id="delete-account" action={action} className="flex flex-col gap-4" noValidate>
           <input type="hidden" name="locale" value={locale} />
           <Notice state={state} />
-          <TextField name="password" type="password" label={t.auth.password} autoComplete="current-password" required size="lg" autoFocus />
+          <TextField name="password" type="password" label={t.auth.password} autoComplete="current-password" required size="lg" />
         </form>
       </Dialog>
     </>

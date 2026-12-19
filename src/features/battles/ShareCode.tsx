@@ -32,11 +32,11 @@ export function ShareCode({ code, labels: t }: { code: string; labels: Dictionar
       <p className="body-sm text-ink-muted">{t.code}</p>
       <p className="h1 mt-1 font-mono tracking-[0.2em] text-ink">{code}</p>
       <p className="body-sm mt-2 text-ink-muted">{t.shareHint}</p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <Button variant="secondary" size="lg" fullWidth iconStart={<Copy size={18} aria-hidden />} onClick={() => copy("code", code)}>
+      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-2">
+        <Button variant="secondary" size="lg" fullWidth iconStart={<Copy size={18} className="shrink-0" aria-hidden />} onClick={() => copy("code", code)}>
           {copied === "code" ? t.copied : t.copyCode}
         </Button>
-        <Button variant="secondary" size="lg" fullWidth iconStart={<Share2 size={18} aria-hidden />} onClick={share}>
+        <Button variant="secondary" size="lg" fullWidth iconStart={<Share2 size={18} className="shrink-0" aria-hidden />} onClick={share}>
           {copied === "link" ? t.copied : t.share}
         </Button>
       </div>

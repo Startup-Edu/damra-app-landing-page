@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <div className="min-h-dvh pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
       <OfflineBanner text={t.offline.banner} />
-      <div className="mx-auto w-full max-w-md px-4 pt-[env(safe-area-inset-top)] md:max-w-5xl md:px-8 md:pt-4">{children}</div>
+      <main className="mx-auto w-full max-w-md px-4 pt-[env(safe-area-inset-top)] md:max-w-5xl md:px-8 md:pt-4">{children}</main>
       <InstallPrompt labels={{ ...t.install, close: t.common.close }} />
       <Suspense fallback={<BottomNavView locale={locale} labels={t.nav} pathname={null} />}>
         <BottomNav locale={locale} labels={t.nav} />

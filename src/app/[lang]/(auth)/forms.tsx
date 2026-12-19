@@ -71,7 +71,7 @@ export function SignInForm({ locale, t }: Props) {
         defaultValue={state.values?.email ?? params.get("email") ?? ""}
       />
       <TextField name="password" type="password" label={t.auth.password} autoComplete="current-password" required size="lg" />
-      <Link href={`/${locale}/forgot-password`} className="body-sm self-end text-link underline-offset-2 hover:underline">
+      <Link href={`/${locale}/forgot-password`} className="body-sm flex min-h-11 items-center self-end text-link underline-offset-2 hover:underline">
         {t.auth.forgotPassword}
       </Link>
       <Button type="submit" variant="primary" size="lg" fullWidth loading={pending} loadingLabel={t.common.working}>
@@ -178,7 +178,7 @@ export function ForgotPasswordForm({ locale, t }: Props) {
       <Button type="submit" variant="primary" size="lg" fullWidth loading={pending} loadingLabel={t.common.working}>
         {t.auth.sendResetLink}
       </Button>
-      <Link href={`/${locale}/sign-in`} className="body-sm text-center text-link underline-offset-2 hover:underline">
+      <Link href={`/${locale}/sign-in`} className="body-sm flex min-h-11 items-center justify-center text-link underline-offset-2 hover:underline">
         {t.auth.backToSignIn}
       </Link>
     </form>
@@ -200,7 +200,7 @@ export function ResetPasswordForm({ locale, t }: Props) {
       <Button type="submit" variant="primary" size="lg" fullWidth loading={pending} loadingLabel={t.common.working}>
         {t.auth.saveNewPassword}
       </Button>
-      <Link href={`/${locale}/forgot-password`} className="body-sm text-center text-link underline-offset-2 hover:underline">
+      <Link href={`/${locale}/forgot-password`} className="body-sm flex min-h-11 items-center justify-center text-link underline-offset-2 hover:underline">
         {t.auth.newResetLink}
       </Link>
     </form>

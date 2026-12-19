@@ -63,7 +63,7 @@ export default async function EditProfilePage({ searchParams }: { searchParams: 
   return (
     <>
       <AppBar title={t.me.edit} back={{ href: `/${locale}/me`, label: t.nav.me }} />
-      <div className="grid gap-4 pt-2 pb-6 lg:grid-cols-2 lg:items-start">
+      <div className="grid grid-cols-1 gap-4 pt-2 pb-6 lg:grid-cols-2 lg:items-start">
         <Suspense fallback={<Skeleton height={420} />}>
           <Profile searchParams={searchParams} locale={locale} t={t} />
         </Suspense>

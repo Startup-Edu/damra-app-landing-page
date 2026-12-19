@@ -82,7 +82,7 @@ export default async function MePage() {
   return (
     <>
       <AppBar title={t.nav.me} />
-      <div className="grid gap-4 pt-2 pb-6 lg:grid-cols-2 lg:items-start">
+      <div className="grid grid-cols-1 gap-4 pt-2 pb-6 lg:grid-cols-2 lg:items-start">
         <div className="flex flex-col gap-4">
           <Suspense fallback={<Skeleton height={340} />}>
             <ProfileCard locale={locale} t={t} />

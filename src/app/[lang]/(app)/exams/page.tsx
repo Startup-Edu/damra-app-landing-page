@@ -47,7 +47,7 @@ async function Content({ locale, t }: { locale: Locale; t: Dictionary }) {
     )
   }
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {exams.map((exam) => (
         <li key={exam.examId}>
           <ExamCard exam={exam} locale={locale} t={t} />

@@ -37,4 +37,8 @@ export async function setOtp(email: string, code: string) {
   ])
 }
 
+export async function setPassword(email: string, password: string) {
+  await db("UPDATE users SET password = $2 WHERE email = $1", [email, await bcrypt.hash(password, 4)])
+}
+
 export { API_DIR }

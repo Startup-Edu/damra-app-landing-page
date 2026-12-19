@@ -149,7 +149,7 @@ export function BattleRoom({ locale, initial, labels: t, playLabels, startAction
   if (battle.status === "WAITING") {
     const count = battle.participants.length
     return (
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
         <div className="flex flex-col gap-4">
           {notices}
           <ShareCode code={battle.roomCode} labels={t} />
@@ -190,7 +190,7 @@ export function BattleRoom({ locale, initial, labels: t, playLabels, startAction
     const winner = battle.participants.find((p) => p.userId === battle.winnerUserId)
     const won = !!winner?.isMe
     return (
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
         <Card className="text-center">
           <div role="status">
             <h2 className={cx("h2", won ? "text-success" : "text-ink")}>
@@ -249,7 +249,7 @@ export function BattleRoom({ locale, initial, labels: t, playLabels, startAction
 
   const question = left > 0 ? battle.currentQuestion : null
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_280px] lg:items-start">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px] lg:items-start">
       <Card className="lg:order-2">
         <div className="flex items-baseline justify-between gap-3">
           <p className="body-sm text-ink-muted">{t.timeLeft}</p>

@@ -128,7 +128,7 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
       {nextExam ? <ExamCard exam={nextExam} heading={t.home.nextExam} locale={locale} t={t} /> : null}
 
       {active?.currentQuestion ? <ResumeCard active={active} locale={locale} t={t} /> : <ContinueCard data={home} locale={locale} t={t} />}
@@ -151,9 +151,9 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
       </div>
 
       <section>
-        <div className="mb-2 flex items-center justify-between">
+        <div className="flex items-center justify-between">
           <h2 className="h4 text-ink">{t.home.quizCollections}</h2>
-          <Link href={`/${locale}/learn`} className="caption flex items-center gap-1 text-link">
+          <Link href={`/${locale}/learn`} className="caption flex min-h-11 items-center gap-1 text-link">
             {t.home.seeAll}
             <ArrowRight size={14} aria-hidden />
           </Link>

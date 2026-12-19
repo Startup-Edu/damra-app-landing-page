@@ -124,7 +124,7 @@ async function Content({ params, searchParams, locale, t }: Props & { locale: Lo
   }
   const badge = examBadge(exam.status, t)
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:items-start">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
       <Card>
         <div className="flex items-start justify-between gap-3">
           <h2 className="h3 min-w-0 text-ink">{exam.title}</h2>
