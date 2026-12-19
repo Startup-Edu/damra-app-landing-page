@@ -1,0 +1,243 @@
+/* Damra Design System tokens — copied from the Design System artifact (project/tokens.css).
+   Do not edit here; change the design system and re-copy. Local overrides live in overrides.css.
+   Font files are not loaded here: --font-sans is provided by next/font (layout.tsx). */
+:root, [data-theme="light"] {
+  --brand-50: #fff4ed; /* Faintest orange tint: selected rows, soft fills behind brand text in light theme. */
+  --brand-100: #ffe5d3; /* Light tint for illustrations, highlight backgrounds and cover blocks. */
+  --brand-200: #ffc6a5; /* Decorative tint; hover fill for brand-soft surfaces. */
+  --brand-300: #ff9d6c; /* Brand text and icons on dark surfaces (via primary-text in dark theme). */
+  --brand-400: #ff7433; /* Primary fill in the dark theme; pair with on-primary (near-black) text. */
+  --brand-500: #ee5001; /* THE brand orange. Logo, large display type (24px+ or bold 19px+), illustration and marketing blocks. White text on it is 3.6:1 — large text only; for buttons use primary (brand-600). */
+  --brand-600: #c93f00; /* Primary action fill in the light theme; white text on it is 5.0:1. Also brand-coloured text on light surfaces. */
+  --brand-700: #a13204; /* Primary hover/pressed in light theme; brand text on brand-50 (6.5:1). */
+  --brand-800: #7f2b0c; /* Deep brand for dense illustration and dark-on-light emphasis. */
+  --brand-900: #66250d; /* Deepest brand shade; rarely used outside illustration. */
+  --brand-950: #3a1708; /* Brand-tinted dark fill: primary-soft in the dark theme. */
+  --white-100: #fcffff; /* The brand's off-white. Page background in the light theme (via surface). */
+  --neutral-0: #ffffff; /* Pure white: raised surfaces (cards, menus, inputs) in light theme. */
+  --neutral-50: #f3f6f6; /* Sunken areas, table headers, code blocks in light theme. */
+  --neutral-100: #eaeef0; /* Subtle fills: hover on ghost controls, skeletons in light theme. */
+  --neutral-200: #dde2e4; /* Hairline dividers and card borders in light theme. */
+  --neutral-300: #c3cacd; /* Disabled control borders; decorative strokes. */
+  --neutral-400: #8a9499; /* Interactive control borders in light theme (3.1:1 on white); placeholder icons. */
+  --neutral-500: #636d72; /* Subtle text (captions, placeholders) on light surfaces. */
+  --neutral-600: #535c61; /* Secondary text on light surfaces. */
+  --neutral-700: #3f474b; /* Strong secondary text; dark-theme control borders on deepest surface. */
+  --neutral-800: #2a3034; /* Dark-theme hairlines and raised-hover fills. */
+  --neutral-900: #1b2023; /* Raised surfaces (cards, menus) in the dark theme. */
+  --neutral-950: #101416; /* Primary ink in light theme; page background in dark theme. */
+  --surface: var(--white-100); /* Page background. Every text token below is checked against it. */
+  --surface-raised: var(--neutral-0); /* Cards, menus, dialogs, inputs: anything that sits above the page. */
+  --surface-sunken: var(--neutral-50); /* Wells: table headers, code blocks, sidebars, read-only fields. */
+  --surface-hover: var(--neutral-100); /* Hover fill for ghost buttons, menu items, table rows. */
+  --surface-inverse: var(--neutral-950); /* Tooltips and toasts: the inverted surface; text on it is ink-inverse. */
+  --line: var(--neutral-200); /* Hairlines: dividers, card and table borders (decorative, no contrast floor). */
+  --line-strong: var(--neutral-400); /* Borders of interactive controls (inputs, checkboxes, secondary buttons): 3:1 on surface and surface-raised in both themes. */
+  --ink: var(--neutral-950); /* Primary text and icons on surface, surface-raised, surface-sunken. */
+  --ink-muted: var(--neutral-600); /* Secondary text: descriptions, metadata, helper text — on any surface. */
+  --ink-subtle: var(--neutral-500); /* Placeholders, captions, disabled-looking labels on any surface (4.5:1 minimum). */
+  --ink-inverse: var(--white-100); /* Text on surface-inverse (tooltips, toasts). */
+  --primary: #ee5001; /* Primary action fill (one per view), selected states, progress fills. */
+  --primary-hover: #c93f00; /* Hover and pressed state of primary fills. */
+  --on-primary: var(--neutral-0); /* Labels and icons on a primary fill — white in light, near-black in dark. Never hard-code white. */
+  --primary-soft: var(--brand-50); /* Tinted backgrounds: selected list rows, brand badges, active tab underlay. */
+  --primary-text: var(--brand-700); /* Brand-coloured text and icons on any surface or on primary-soft (6.5:1+). */
+  --link: var(--primary-text); /* Inline links. Alias of primary-text; underline on hover. */
+  --focus-ring: var(--brand-600); /* Keyboard focus outline: solid 2px with 2px offset; 3:1+ on every surface. */
+  --success: #15803d; /* Success text/icons on surfaces and success-soft; solid success fills. Always paired with a check icon or word. */
+  --success-soft: #ecfdf3; /* Background of success alerts and badges. */
+  --warning: #8a5a00; /* Warning text/icons on surfaces and warning-soft. Deliberately darker and yellower than brand orange so the two never read as one. */
+  --warning-soft: #fff8e1; /* Background of warning alerts and badges. */
+  --danger: #b42318; /* Errors, destructive actions, invalid field borders. Paired with an icon and message, never colour alone. */
+  --danger-soft: #fef3f2; /* Background of error alerts and badges. */
+  --on-danger: var(--neutral-0); /* Labels on a solid danger fill (destructive button). */
+  --info: #1d64d8; /* Informational text/icons on surfaces and info-soft. */
+  --info-soft: #eff6ff; /* Background of info alerts and badges. */
+  --scrim: rgba(16, 20, 22, 0.56); /* Overlay behind dialogs and drawers. */
+  --shadow-xs: 0 1px 2px rgba(16, 20, 22, 0.06); /* Buttons and inputs, barely lifted. */
+  --shadow-sm: 0 1px 3px rgba(16, 20, 22, 0.08), 0 1px 2px rgba(16, 20, 22, 0.04); /* Cards at rest. */
+  --shadow-md: 0 4px 12px rgba(16, 20, 22, 0.08), 0 2px 4px rgba(16, 20, 22, 0.04); /* Menus, popovers, tooltips, hovered cards. */
+  --shadow-lg: 0 16px 40px rgba(16, 20, 22, 0.14), 0 4px 12px rgba(16, 20, 22, 0.06); /* Dialogs and toasts. */
+}
+[data-theme="dark"] {
+  --surface: var(--neutral-950);
+  --surface-raised: var(--neutral-900);
+  --surface-sunken: #0b0e10;
+  --surface-hover: var(--neutral-800);
+  --surface-inverse: var(--neutral-50);
+  --line: #2f363a;
+  --line-strong: #6c767b;
+  --ink: #eef1f2;
+  --ink-muted: #a9b2b6;
+  --ink-subtle: #8a9499;
+  --ink-inverse: var(--neutral-950);
+  --primary: var(--brand-400);
+  --primary-hover: var(--brand-300);
+  --on-primary: #1b0a02;
+  --primary-soft: var(--brand-950);
+  --primary-text: var(--brand-300);
+  --link: var(--primary-text);
+  --focus-ring: var(--brand-400);
+  --success: #4ade80;
+  --success-soft: #0f2a1a;
+  --warning: #fbbf24;
+  --warning-soft: #33260a;
+  --danger: #f97066;
+  --danger-soft: #3a1210;
+  --on-danger: var(--neutral-950);
+  --info: #60a5fa;
+  --info-soft: #0f1f3a;
+  --scrim: rgba(0, 0, 0, 0.64);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+:root {
+  --space-0: 0px; /* Reset. */
+  --space-half: 2px; /* Icon-to-text nudges, badge vertical padding. */
+  --space-1: 4px; /* Tight gaps inside chips and between stacked labels. */
+  --space-2: 8px; /* Gap between icon and label; between related controls. */
+  --space-3: 12px; /* Control horizontal padding (sm); list item padding. */
+  --space-4: 16px; /* Default control padding; gap between form fields. */
+  --space-5: 20px; /* Card padding (compact). */
+  --space-6: 24px; /* Card and dialog padding. */
+  --space-8: 32px; /* Gap between groups within a section. */
+  --space-10: 40px; /* Page gutters on desktop. */
+  --space-12: 48px; /* Gap between page sections. */
+  --space-16: 64px; /* Large section spacing on marketing pages. */
+  --space-24: 96px; /* Hero padding. */
+  --radius-none: 0px; /* Tables, full-bleed media. */
+  --radius-xs: 4px; /* Checkboxes, tooltips, code chips. */
+  --radius-sm: 6px; /* Small buttons, inputs at size sm. */
+  --radius-md: 8px; /* Buttons, inputs, selects, alerts. */
+  --radius-lg: 12px; /* Cards, toasts, popovers. */
+  --radius-xl: 16px; /* Dialogs, large feature panels. */
+  --radius-full: 9999px; /* Badges, tags, avatars, switches, progress bars. */
+  --control-sm: 32px; /* Height of small buttons and inputs (dense tables, toolbars). */
+  --control-md: 40px; /* Default height of buttons, inputs, selects. */
+  --control-lg: 48px; /* Large buttons and inputs; minimum touch target on mobile. */
+  --icon-sm: 16px; /* Icons in small controls and inline text. */
+  --icon-md: 20px; /* Default icon size in buttons and inputs. */
+  --icon-lg: 24px; /* Standalone icons, empty states, alerts. */
+  --container-max: 1200px; /* Max content width on desktop. */
+  --bp-sm: 640px; /* Large phones. */
+  --bp-md: 768px; /* Tablets. */
+  --bp-lg: 1024px; /* Laptops. */
+  --bp-xl: 1280px; /* Desktops. */
+  --z-dropdown: 1000; /* Menus and select popovers. */
+  --z-sticky: 1100; /* Sticky headers. */
+  --z-overlay: 1300; /* Scrim behind dialogs. */
+  --z-modal: 1400; /* Dialogs and drawers. */
+  --z-toast: 1500; /* Toasts. */
+  --z-tooltip: 1600; /* Tooltips, always on top. */
+  --opacity-disabled: 0.45; /* Disabled controls (with cursor: not-allowed). */
+  --opacity-muted: 0.7; /* De-emphasised imagery and icons. */
+  --font-sans: "Inter Khmer Looped", "Noto Sans Khmer", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-google-sans-17pt: 'Google Sans 17pt', sans-serif;
+  --text-display-xl: 700 56px/68px var(--font-google-sans-17pt); /* Hero headline on marketing pages; one per page. */
+  --text-display: 700 44px/56px var(--font-google-sans-17pt); /* Section heroes and big numbers. */
+  --text-h1: 700 36px/48px var(--font-google-sans-17pt); /* Page title; one per screen. */
+  --text-h2: 600 28px/40px var(--font-google-sans-17pt); /* Major section title. */
+  --text-h3: 600 22px/32px var(--font-google-sans-17pt); /* Card and dialog titles. */
+  --text-h4: 600 18px/28px var(--font-google-sans-17pt); /* Sub-section and group titles. */
+  --text-body-lg: 400 18px/30px var(--font-google-sans-17pt); /* Lead paragraphs and long-form reading. */
+  --text-body: 400 16px/26px var(--font-google-sans-17pt); /* Default text for UI and content. */
+  --text-body-sm: 400 14px/22px var(--font-google-sans-17pt); /* Dense UI: tables, helper text, secondary descriptions. */
+  --text-label: 500 14px/20px var(--font-google-sans-17pt); /* Form labels, buttons, tabs. */
+  --text-caption: 400 12px/18px var(--font-google-sans-17pt); /* Captions, timestamps, badge text. Never for Khmer body copy. */
+  --text-overline: 600 12px/16px var(--font-sans); /* Eyebrow labels above headings; Latin uppercase only. */
+  --text-code: 400 14px/22px var(--font-mono); /* Inline code, IDs and code blocks on surface-sunken. */
+}
+.display-xl {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 56px;
+  line-height: 68px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.display {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 44px;
+  line-height: 56px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.h1 {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 36px;
+  line-height: 48px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.h2 {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 28px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h3 {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 22px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h4 {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body-lg {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 18px;
+  line-height: 30px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-google-sans-17pt);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

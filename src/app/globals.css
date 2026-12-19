@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "../ds/tokens.css";
+@import "../ds/ds.css";
+@import "../ds/overrides.css";
+
+/*
+ * Tailwind is for layout only; colours, radii, shadows and type come from the
+ * design system tokens. Tailwind's 4px spacing scale and breakpoints already
+ * match the system (space-1 = 4px … ; bp-sm 640 … bp-xl 1280).
+ */
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-text: var(--primary-text);
+  --color-link: var(--link);
+  --color-on-primary: var(--on-primary);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+}
+
+/* Question text from the dashboard; Tailwind's reset removes list markers. */
+.rich-text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.rich-text > :not(:last-child) {
+  margin-bottom: 0.5em;
+}
+.rich-text ol,
+.rich-text ul {
+  padding-left: 1.5em;
+}
+.rich-text ol {
+  list-style: decimal;
+}
+.rich-text ul {
+  list-style: disc;
+}

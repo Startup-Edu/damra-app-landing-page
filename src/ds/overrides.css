@@ -1,0 +1,41 @@
+/*
+ * Local overrides of the Design System tokens. Each one is a known mismatch
+ * reported back to the design system owner; remove it once the system is fixed.
+ */
+
+/* 1. One family for Khmer and Latin (design system README › Typography).
+ *    The token file's text styles name "Google Sans 17pt" (≈2 MB per weight, no
+ *    Khmer glyphs). --font-inter-khmer is the variable WOFF2 from next/font. */
+:root {
+  --font-sans: var(--font-inter-khmer), "Noto Sans Khmer", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-google-sans-17pt: var(--font-sans);
+}
+
+/* 2. Primary fill in the light theme. tokens.css uses brand-500 (#ee5001):
+ *    white on it is 3.6:1, too low for button labels. The README says
+ *    `primary` is brand-600 (5.0:1), hover brand-700. Dark theme unchanged. */
+:root:not([data-theme="dark"]) {
+  --primary: var(--brand-600);
+  --primary-hover: var(--brand-700);
+}
+
+/* App-wide basics on top of the design system's body rule. */
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--surface);
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+body {
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 3. A radio group with nothing picked is ":indeterminate", so ds.css filled
+ *    every circle as if it were picked. That look is for checkboxes only. */
+.ds-radio .ds-check__input:indeterminate + .ds-check__box {
+  background: var(--surface-raised);
+  border-color: var(--line-strong);
+}
