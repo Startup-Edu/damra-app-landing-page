@@ -28,11 +28,28 @@ const errorAlert = (page: import("@playwright/test").Page) => page.locator(".ds-
 // Cache Components keeps recently visited pages mounted but hidden (<Activity>): only look at visible ones.
 const field = (page: import("@playwright/test").Page, label: string, exact = false) => page.getByLabel(label, { exact }).filter({ visible: true })
 
-test("signed-out visitors land on the Khmer welcome screen", async ({ page }) => {
+test("signed-out visitors see the landing page; player pages send them to welcome", async ({ page }) => {
   await page.goto("/")
-  await expect(page).toHaveURL(/\/km\/welcome$/)
+  await expect(page).toHaveURL(/\/km$/)
   await expect(page.locator("html")).toHaveAttribute("lang", "km")
   await expect(page.getByRole("heading", { level: 1 })).toContainText("រៀនដូចអ្នកពូកែ")
+  await expect(page.locator("#try")).toBeVisible()
+  await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", "https://damra.org/km")
+
+  await page.getByRole("link", { name: "English" }).click()
+  await expect(page).toHaveURL(/\/en$/)
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+
+  // The demo is the app's real question card, checked in the browser.
+  const demo = page.locator("#try")
+  await demo.getByRole("radio").nth(1).click()
+  await demo.getByRole("button", { name: "Submit answer" }).click()
+  await expect(demo.locator(".ds-alert")).toContainText("Correct")
+  await demo.getByRole("button", { name: "Next question" }).click()
+  await expect(demo.getByText("Put in order")).toBeVisible()
+
+  await page.getByRole("main").getByRole("link", { name: "Get started" }).click()
+  await expect(page).toHaveURL(/\/en\/sign-up$/)
 
   await page.goto("/km/wallet")
   await expect(page).toHaveURL(/\/km\/welcome\?next=%2Fwallet$/)
@@ -126,6 +143,10 @@ test("sign up → verify with the emailed code → sign in → home", async ({ p
     [email],
   )
   expect(active.map((s) => s.client)).toEqual(["other"])
+
+  // The same address that was Home is the landing page again.
+  await page.goto("/en")
+  await expect(page.locator("#try")).toBeVisible()
 })
 
 test("the player's IP reaches the API, signed, for rate limiting and audit logs", async ({ browser }) => {
@@ -164,7 +185,7 @@ test("the player's IP reaches the API, signed, for rate limiting and audit logs"
 
 test("PWA plumbing: manifest, icons, service worker headers, offline page", async ({ request, page }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json()
-  expect(manifest).toMatchObject({ name: "Damra", display: "standalone", start_url: "/" })
+  expect(manifest).toMatchObject({ name: "Damra", display: "standalone", start_url: "/welcome" })
   expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(["192x192", "512x512", "512x512"])
 
   const icon = await request.get("/icons/512")

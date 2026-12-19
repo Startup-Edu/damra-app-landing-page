@@ -1,6 +1,6 @@
-# Damra Play (PWA) — Core v1
+# Damra Play: landing page + student app
 
-The player-facing PWA for Damra. It consumes the same mobile API as the native
+The public landing page and the player-facing PWA for Damra, in one project. The app consumes the same mobile API as the native
 apps (`damra-app-api`, `/api/mobile/*`), adds an HttpOnly-cookie BFF, and ships
 the core player loop: Home → Learn/roadmap → solo quiz → results, plus contests,
 Leaderboard, Wallet and Me.
@@ -9,7 +9,8 @@ Leaderboard, Wallet and Me.
 
 | Route | What it does |
 |---|---|
-| `/[lang]` | Home: greeting, coins/XP/rank, resume quiz, continue-learning card, status-aware featured contest, quiz collections |
+| `/[lang]`, signed out | Landing page (`src/features/landing`). `proxy.ts` shows `/[lang]/landing` without changing the address. It never calls the API |
+| `/[lang]`, signed in | Home: greeting, coins/XP/rank, resume quiz, continue-learning card, status-aware featured contest, quiz collections |
 | `/[lang]/learn` | Root subjects with subcategory/level counts |
 | `/[lang]/learn/[categoryId]` | Subcategory progress, or the ordered roadmap with Start/Unlock actions |
 | `/[lang]/play/session` | The solo quiz (all six question types, countdown, feedback, review) |
@@ -33,7 +34,7 @@ Locales are URL segments: `/km/...` (default) and `/en/...`.
   claim, avatar, revoke devices). They redirect with short `?flash=` / `?error=`
   codes; the destination page renders a localized `Alert`. Answer actions return
   inline results so a flaky request never unmounts the attempt.
-- **Two client islands:** `src/features/play/QuizPlayer.tsx` owns the solo quiz
+- **Three client islands:** `src/features/landing/TryQuiz.tsx` is the landing page's demo quiz, `src/features/play/QuizPlayer.tsx` owns the solo quiz
   state/review, and `src/features/contests/ContestPlayer.tsx` owns a timed contest
   attempt. Every other screen ships zero feature JavaScript.
 - **Tokens never reach browser JS.** `proxy.ts` refreshes the access token;
@@ -49,9 +50,11 @@ Locales are URL segments: `/km/...` (default) and `/en/...`.
 ```
 src/
   app/[lang]/(app)/…        signed-in screens + actions
+  app/[lang]/(site)/…       landing page
   app/[lang]/(auth)/…       welcome/sign-in/sign-up/verify + auth actions
   components/               shell, nav, server-safe UI helpers
   ds/                       Damra design system (tokens, CSS, components)
+  features/landing/         landing page sections + demo questions
   features/play/            shared play types, answer builders, QuizPlayer
   features/contests/        contest lifecycle/action helpers, cards, ContestPlayer
   i18n/                     km (shape) + en dictionaries
@@ -172,8 +175,8 @@ npm run e2e              # node e2e/prepare-db.mjs && playwright test
 
 `npm run e2e`:
 - recreates **only** the throwaway `damra_ci_check` database, runs migrations and
-  the API seeder, then starts the API on `:3100` and the built PWA on `:3002`;
-- covers sign-up/verify/sign-in, token refresh, signed-in device sessions, the
+  the API seeder, then starts the API on `:3100` and the built PWA on `:3102`;
+- covers the landing page, sign-up/verify/sign-in, token refresh, signed-in device sessions, the
   forwarded player IP, Home, Learn, starter quiz (five seeded types), coin
   unlock + MATCHING, daily reward, leaderboard, profile, manifest/SW headers and
   the offline fallback.
@@ -203,6 +206,6 @@ The build must exist before e2e (`npm run build && npm run e2e`).
 - Design system copy rules: sentence case, verbs on buttons, no emoji.
 - Khmer is the default locale and defines the dictionary shape; `en.ts` must
   match it (a unit test enforces key parity and non-empty strings).
-- `damra-play` is a standalone folder (not a git repository); commit/init as
-  appropriate for your workflow.
+- Landing page copy promises only what works today. Update "What we're working on" when battles or
+  exams ship.
 
