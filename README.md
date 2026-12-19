@@ -66,7 +66,7 @@ public/sw.js                service worker (v2)
 
 ## Running
 
-Requirements: Node 20+, the API running (default `http://localhost:3000/api`),
+Requirements: Node 22+, the API running (default `http://localhost:3000/api`),
 and PostgreSQL for the API.
 
 ```bash
