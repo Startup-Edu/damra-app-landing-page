@@ -15,7 +15,7 @@ type Tone = "neutral" | "brand" | "success" | "warning" | "danger" | "info"
 
 /** Badge text/tone for a contest. Live is always labelled, never "Coming soon". */
 export function contestBadge(
-  contest: ContestCardState & { startDate: string },
+  contest: ContestCardState & { startAt: string },
   t: Dictionary,
   locale: Locale,
 ): { text: string; tone: Tone } {
@@ -26,7 +26,7 @@ export function contestBadge(
   }
 }
 
-function badgeText(phase: ContestPhase, contest: { startDate: string }, t: Dictionary, locale: Locale): string {
+function badgeText(phase: ContestPhase, contest: { startAt: string }, t: Dictionary, locale: Locale): string {
   switch (phase) {
     case "live":
       return t.contests.liveNow
@@ -39,7 +39,7 @@ function badgeText(phase: ContestPhase, contest: { startDate: string }, t: Dicti
     case "cancelled":
       return t.contests.cancelled
     case "upcoming":
-      return format(t.contests.starts, { date: formatApiDate(contest.startDate, locale) })
+      return format(t.contests.starts, { date: formatApiDate(contest.startAt, locale, true) })
   }
 }
 

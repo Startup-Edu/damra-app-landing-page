@@ -2,27 +2,19 @@ import { Suspense } from "react"
 import Link from "next/link"
 import { unstable_rethrow } from "next/navigation"
 import { Coins, Zap, Trophy, ArrowRight, BookOpen } from "lucide-react"
-import { Alert, Badge, Card, Progress, Skeleton, buttonClass } from "@/ds"
+import { Alert, Avatar, Badge, Card, Progress, Skeleton, buttonClass } from "@/ds"
 import { format } from "@/i18n/config"
 import type { Locale } from "@/i18n/config"
 import { getDictionary } from "@/i18n/dictionaries"
 import type { Dictionary } from "@/i18n/km"
 import { AppBar } from "@/components/AppBar"
-import { InitialsAvatar } from "@/components/InitialsAvatar"
 import { StatTile } from "@/components/StatTile"
+import { optional } from "@/lib/action-utils"
 import { formatNumber } from "@/lib/display"
-import { getActiveSession, getHome, type HomeData } from "@/server/mobile"
+import { getActiveSession, getHome, getMyExams, type HomeData } from "@/server/mobile"
+import { ExamCard } from "@/features/exams/ExamCard"
 import { FeaturedContestCard } from "@/features/contests/FeaturedContestCard"
 import type { PlaySnapshot } from "@/features/play/types"
-
-async function optional<T>(promise: Promise<T>): Promise<T | null> {
-  try {
-    return await promise
-  } catch (error) {
-    unstable_rethrow(error)
-    return null
-  }
-}
 
 function HomeSkeleton() {
   return (
@@ -102,14 +94,15 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
     )
   }
 
-  const active = await optional(getActiveSession(locale))
+  const [active, exams] = await Promise.all([optional(getActiveSession(locale)), optional(getMyExams(locale))])
+  const nextExam = exams?.find((exam) => exam.myRegistration?.status !== "COMPLETED")
   const summary = home.userSummary
 
   return (
-    <div className="flex flex-col gap-4 pt-2">
+    <div className="flex flex-col gap-4 pt-2 pb-6">
       <Card>
         <div className="flex items-center gap-3">
-          <InitialsAvatar name={summary.name} size={56} />
+          <Avatar name={summary.name} src={summary.avatar?.url} size={56} />
           <div className="min-w-0">
             <p className="h4 truncate text-ink">{format(t.home.greeting, { name: summary.name })}</p>
             <p className="body-sm text-ink-muted">{t.tagline}</p>
@@ -128,12 +121,15 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
         <StatTile label={t.home.xp} value={formatNumber(summary.xp, locale)} icon={<Zap size={16} aria-hidden />} tone="brand" />
         <StatTile
           label={t.home.rank}
-          value={`#${formatNumber(summary.rank, locale)}`}
+          value={summary.rank ? `#${formatNumber(summary.rank, locale)}` : "—"}
           icon={<Trophy size={16} aria-hidden />}
           tone="success"
           href={`/${locale}/leaderboard`}
         />
       </div>
+
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      {nextExam ? <ExamCard exam={nextExam} heading={t.home.nextExam} locale={locale} t={t} /> : null}
 
       {active?.currentQuestion ? <ResumeCard active={active} locale={locale} t={t} /> : <ContinueCard data={home} locale={locale} t={t} />}
 
@@ -146,6 +142,13 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
           </Link>
         </Card>
       )}
+
+      <Card title={t.home.play} description={t.battles.createDesc}>
+        <Link href={`/${locale}/battles/new`} className={buttonClass({ variant: "secondary", size: "lg", fullWidth: true })}>
+          {t.battles.create}
+        </Link>
+      </Card>
+      </div>
 
       <section>
         <div className="mb-2 flex items-center justify-between">
@@ -166,7 +169,7 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
             </div>
           </Card>
         ) : (
-          <ul className="grid grid-cols-2 gap-2">
+          <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
             {home.quizCollection.map((collection) => (
               <li key={collection.id}>
                 <Link

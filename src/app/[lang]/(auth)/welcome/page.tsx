@@ -1,6 +1,7 @@
-import Link from "next/link"
-import { buttonClass } from "@/ds"
+import { Suspense } from "react"
 import { getDictionary } from "@/i18n/dictionaries"
+import { FormSkeleton } from "@/components/FormSkeleton"
+import { WelcomeLinks } from "../forms"
 
 export default async function WelcomePage() {
   const { locale, t } = await getDictionary()
@@ -11,12 +12,10 @@ export default async function WelcomePage() {
         <p className="body-lg text-ink-muted">{t.welcome.subtitle}</p>
       </div>
       <div className="flex flex-col gap-3">
-        <Link href={`/${locale}/sign-up`} className={buttonClass({ variant: "primary", size: "lg", fullWidth: true })}>
-          <span className="ds-btn__label">{t.welcome.getStarted}</span>
-        </Link>
-        <Link href={`/${locale}/sign-in`} className={buttonClass({ variant: "secondary", size: "lg", fullWidth: true })}>
-          <span className="ds-btn__label">{t.welcome.haveAccount}</span>
-        </Link>
+        {/* The buttons carry ?next along, which isn't known at build time. */}
+        <Suspense fallback={<FormSkeleton fields={1} />}>
+          <WelcomeLinks locale={locale} labels={t.welcome} />
+        </Suspense>
       </div>
     </div>
   )

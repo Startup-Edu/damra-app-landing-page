@@ -79,7 +79,26 @@ export type RefreshResult =
   | { ok: true; accessToken: string; refreshToken: string }
   | { ok: false; reason: "invalid" | "superseded" | "unavailable" }
 
-export async function refreshSession(refreshToken: string, headers: Record<string, string> = {}): Promise<RefreshResult> {
+const refreshes = new Map<string, Promise<RefreshResult>>()
+
+/**
+ * Requests sent at the same moment (the page and its prefetches) share one refresh: the API
+ * accepts each refresh token once, so a second call would leave its page without a session.
+ * The answer is kept for 30 s, for requests that left the browser before the new cookies arrived.
+ */
+export function refreshSession(refreshToken: string, headers: Record<string, string> = {}): Promise<RefreshResult> {
+  const known = refreshes.get(refreshToken)
+  if (known) return known
+  const refresh = requestRefresh(refreshToken, headers)
+  refreshes.set(refreshToken, refresh)
+  void refresh.then((r) => {
+    if (r.ok) setTimeout(() => refreshes.delete(refreshToken), 30_000)
+    else refreshes.delete(refreshToken)
+  })
+  return refresh
+}
+
+async function requestRefresh(refreshToken: string, headers: Record<string, string>): Promise<RefreshResult> {
   try {
     const r = await callApi<{ accessToken: string; refreshToken: string }>("/mobile/auth/refresh", {
       body: { refresh_token: refreshToken },

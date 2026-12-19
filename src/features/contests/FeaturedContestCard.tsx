@@ -49,7 +49,7 @@ export function FeaturedContestCard({ contest, locale, t }: FeaturedContestCardP
       </div>
 
       <p className="caption mt-2 text-ink-subtle">
-        {format(t.contests.ends, { date: formatApiDate(contest.endDate, locale) })}
+        {format(t.contests.ends, { date: formatApiDate(contest.endAt, locale, true) })}
       </p>
 
       <Link

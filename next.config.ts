@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Pending navigations/actions wait for the connection instead of failing; powers useOffline().
     useOffline: true,
+    // Photos up to the API's 3 MB (the default is 1 MB); Vercel accepts 4.5 MB.
+    serverActions: { bodySizeLimit: "4mb" },
   },
   poweredByHeader: false,
   images: {

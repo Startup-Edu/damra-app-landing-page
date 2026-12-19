@@ -11,9 +11,9 @@ import { InstallPrompt } from "@/components/InstallPrompt"
 export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale, t } = await getDictionary()
   return (
-    <div className="min-h-dvh pb-[calc(64px+env(safe-area-inset-bottom))]">
+    <div className="min-h-dvh pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
       <OfflineBanner text={t.offline.banner} />
-      <div className="mx-auto w-full max-w-md px-4 pt-[env(safe-area-inset-top)]">{children}</div>
+      <div className="mx-auto w-full max-w-md px-4 pt-[env(safe-area-inset-top)] md:max-w-5xl md:px-8 md:pt-4">{children}</div>
       <InstallPrompt labels={{ ...t.install, close: t.common.close }} />
       <Suspense fallback={<BottomNavView locale={locale} labels={t.nav} pathname={null} />}>
         <BottomNav locale={locale} labels={t.nav} />

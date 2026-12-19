@@ -62,7 +62,7 @@ async function Categories({ locale, t }: { locale: Locale; t: Dictionary }) {
   }
 
   return (
-    <ul className="flex flex-col gap-2 pt-2">
+    <ul className="grid gap-2 pt-2 pb-6 md:grid-cols-2 lg:grid-cols-3">
       {categories.map((category) => (
         <li key={category.id}>
           <Link

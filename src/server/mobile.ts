@@ -1,6 +1,8 @@
 import "server-only"
 import { api } from "./api"
-import type { AnswerResponse, PlaySnapshot } from "@/features/play/types"
+import type { BattleAnswerData, BattleState, BattleSummary } from "@/features/battles/types"
+import type { ExamAnswerData, ExamDetail, ExamReview, ExamSession, ExamSummary, Grade, StudentVerification } from "@/features/exams/types"
+import type { AnswerResponse, PlaySnapshot, ReviewItem } from "@/features/play/types"
 import type {
   ContestAnswerData,
   ContestDetail,
@@ -11,11 +13,12 @@ import type {
   FeaturedBattle,
 } from "@/features/contests/types"
 
-/** Metadata for an uploaded avatar (the image itself is private). */
+/** The player's own photo. It is private: `url` works for an hour. */
 export interface AvatarInfo {
   fileId: string
   originalName: string | null
   fileName: string
+  url?: string
 }
 
 export interface HomeData {
@@ -128,7 +131,8 @@ export interface LeaderboardEntry {
 
 export interface LeaderboardData {
   items: LeaderboardEntry[]
-  userRank: { rank: number; coins: number; xp: number; totalScore: number }
+  /** `rank` is null in a week or month without points. */
+  userRank: { rank: number | null; coins: number; xp: number; totalScore: number }
   pageNumber: number
   pageSize: number
   totalElements: number
@@ -183,6 +187,36 @@ export interface DeviceSession {
   createdAt: string
   lastUsedAt: string
   current: boolean
+}
+
+export type RankingType = "weekly" | "monthly" | "global"
+
+export const HISTORY_TYPES = ["quiz", "battle", "exam", "contest"] as const
+export type HistoryType = (typeof HISTORY_TYPES)[number]
+
+export interface HistoryItem {
+  id: string
+  title: string | null
+  /** Battles have a subject instead of a title. */
+  subject?: { nameEn: string; nameKh: string } | null
+  finishedAt: string
+  score: number | null
+  correctCount?: number
+  totalQuestions: number | null
+  rank?: number | null
+  outcome?: "WON" | "LOST" | "DRAW"
+  /** False while exam results aren't published or a contest isn't settled. */
+  final: boolean
+}
+
+export interface QuizReview {
+  sessionId: string
+  title: string | null
+  finishedAt: string
+  score: number
+  correctCount: number
+  totalQuestions: number
+  review: ReviewItem[]
 }
 
 /* ------------------------------- reads ------------------------------- */
@@ -247,10 +281,64 @@ export async function getActiveSession(locale: string): Promise<PlaySnapshot | n
   return (await api<PlaySnapshot | null>("/mobile/play/active", { locale })).data
 }
 
-/** `GET /mobile/leaderboard?page=` — global ranking (all-time; the API ignores period). */
-export async function getLeaderboard(locale: string, page = 1, pageSize = 20): Promise<LeaderboardData> {
-  const query = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
+/** `GET /mobile/leaderboard` — this week, this month (Cambodian time) or all time. */
+export async function getLeaderboard(locale: string, type: RankingType, page = 1, pageSize = 20): Promise<LeaderboardData> {
+  const query = new URLSearchParams({ type, page: String(page), page_size: String(pageSize) })
   return (await api<LeaderboardData>(`/mobile/leaderboard?${query}`, { locale })).data
+}
+
+/** `GET /mobile/history` — finished quizzes, battles, exams or contests, newest first. */
+export async function getHistory(locale: string, type: HistoryType, page = 1): Promise<{ items: HistoryItem[]; page: number; hasMore: boolean }> {
+  const query = new URLSearchParams({ type, page: String(page) })
+  return (await api<{ items: HistoryItem[]; page: number; hasMore: boolean }>(`/mobile/history?${query}`, { locale })).data
+}
+
+/** `GET /mobile/history/quizzes/:id` — a finished quiz with its answers. */
+export async function getQuizReview(locale: string, sessionId: string): Promise<QuizReview> {
+  return (await api<QuizReview>(`/mobile/history/quizzes/${encodeURIComponent(sessionId)}`, { locale })).data
+}
+
+/** `GET /mobile/battles` — the player's open rooms and running battles. */
+export async function getBattles(locale: string): Promise<BattleSummary[]> {
+  return (await api<BattleSummary[]>("/mobile/battles", { locale })).data
+}
+
+/** `GET /mobile/battles/:id` — only for its players (403 otherwise). */
+export async function getBattle(locale: string, battleId: string): Promise<BattleState> {
+  return (await api<BattleState>(`/mobile/battles/${encodeURIComponent(battleId)}`, { locale })).data
+}
+
+/** `GET /mobile/exams/mine` — joined exams that aren't over, soonest first. */
+export async function getMyExams(locale: string): Promise<ExamSummary[]> {
+  return (await api<ExamSummary[]>("/mobile/exams/mine", { locale })).data
+}
+
+/** `GET /mobile/exams` — the school's exams; 403 without an approved student ID. */
+export async function getSchoolExams(locale: string): Promise<ExamSummary[]> {
+  // shortcut: the first 50 open exams, page through them when a school runs more at once
+  return (await api<{ items: ExamSummary[] }>("/mobile/exams?page_size=50", { locale })).data.items
+}
+
+export async function getExam(locale: string, examId: string): Promise<ExamDetail> {
+  return (await api<ExamDetail>(`/mobile/exams/${encodeURIComponent(examId)}`, { locale })).data
+}
+
+/** `GET /mobile/exams/:id/session` — the current question; the first call starts the attempt. */
+export async function getExamSession(locale: string, examId: string): Promise<ExamSession> {
+  return (await api<ExamSession>(`/mobile/exams/${encodeURIComponent(examId)}/session`, { locale })).data
+}
+
+/** `GET /mobile/exams/:id/review` — 409 until the teacher publishes the results. */
+export async function getExamReview(locale: string, examId: string): Promise<ExamReview> {
+  return (await api<ExamReview>(`/mobile/exams/${encodeURIComponent(examId)}/review`, { locale })).data
+}
+
+export async function getStudentVerification(locale: string): Promise<StudentVerification> {
+  return (await api<StudentVerification>("/mobile/exams/verification-status", { locale })).data
+}
+
+export async function getGrades(locale: string): Promise<Grade[]> {
+  return (await api<Grade[]>("/mobile/grades", { locale })).data
 }
 
 /** `GET /mobile/wallet` — balance, streak status and recent ledger entries. */
@@ -315,6 +403,74 @@ export async function submitContestAnswer(
   })).data
 }
 
+export async function createBattle(
+  locale: string,
+  input: { categoryId?: string; packageId?: string; questions: number; players: number },
+): Promise<BattleSummary> {
+  const body = {
+    mode: input.players > 2 ? "GROUP" : "ONE_VS_ONE",
+    category_id: input.categoryId || undefined,
+    package_id: input.packageId || undefined,
+    questions_per_battle: input.questions,
+    max_participants: input.players,
+  }
+  return (await api<BattleSummary>("/mobile/battles", { body, locale })).data
+}
+
+export async function joinBattle(locale: string, roomCode: string): Promise<BattleSummary> {
+  return (await api<BattleSummary>("/mobile/battles/join", { body: { room_code: roomCode }, locale })).data
+}
+
+export async function startBattle(locale: string, battleId: string): Promise<BattleState> {
+  return (await api<BattleState>(`/mobile/battles/${encodeURIComponent(battleId)}/start`, { method: "POST", locale })).data
+}
+
+/** Leaves a waiting room (the host closes it), or gives up a running battle. */
+export async function leaveBattle(locale: string, battleId: string): Promise<void> {
+  await api(`/mobile/battles/${encodeURIComponent(battleId)}/leave`, { method: "POST", locale })
+}
+
+export async function submitBattleAnswer(locale: string, battleId: string, questionId: string, answer: unknown): Promise<BattleAnswerData> {
+  return (await api<BattleAnswerData>("/mobile/battles/answer", { body: { battle_id: battleId, question_id: questionId, answer }, locale })).data
+}
+
+/** The teacher's code and the student's real name are enough to sit the exam. */
+export async function joinExamByCode(locale: string, code: string, fullName: string): Promise<{ examId: string }> {
+  return (await api<{ examId: string }>("/mobile/exams/join-by-code", { body: { exam_code: code, full_name: fullName }, locale })).data
+}
+
+export async function registerForExam(locale: string, examId: string): Promise<void> {
+  await api(`/mobile/exams/${encodeURIComponent(examId)}/register`, { method: "POST", locale })
+}
+
+export async function setExamName(locale: string, examId: string, fullName: string): Promise<void> {
+  await api(`/mobile/exams/${encodeURIComponent(examId)}/verify-identity`, { body: { exam_id: examId, full_name: fullName }, locale })
+}
+
+export async function submitExamAnswer(locale: string, examId: string, questionId: string, answer: unknown): Promise<ExamAnswerData> {
+  return (await api<ExamAnswerData>("/mobile/exams/answer", { body: { exam_id: examId, question_id: questionId, answer }, locale })).data
+}
+
+/** Uploads the photo (private), then sends the request an administrator checks. */
+export async function sendStudentId(locale: string, input: { fullName: string; gradeId: string; photo: File }): Promise<void> {
+  const formData = new FormData()
+  formData.set("file", input.photo)
+  const { fileId } = (await api<{ fileId: string }>("/mobile/files/upload", { formData, locale, timeoutMs: 30_000 })).data
+  await api("/mobile/exams/verify-student", { body: { full_name: input.fullName, grade_id: input.gradeId, student_id_card_file_id: fileId }, locale })
+}
+
+export async function renamePlayer(locale: string, name: string): Promise<void> {
+  await api("/mobile/auth/me", { method: "PATCH", body: { name }, locale })
+}
+
+export async function changePassword(locale: string, current: string, password: string, confirmed: string): Promise<void> {
+  await api("/mobile/auth/change-password", { body: { current_password: current, password, confirmed_password: confirmed }, locale })
+}
+
+export async function deleteAccount(locale: string, password: string): Promise<void> {
+  await api("/mobile/auth/delete-account", { body: { password }, locale })
+}
+
 /** `POST /mobile/packages/unlock` — buys access with coins (ledgered server-side). */
 export async function unlockPackage(locale: string, packageId: string): Promise<UnlockResult> {
   return (await api<UnlockResult>("/mobile/packages/unlock", { method: "POST", body: { package_id: packageId }, locale })).data
@@ -329,7 +485,7 @@ export async function claimDailyReward(locale: string): Promise<{ claimedCoins: 
 export async function uploadAvatar(locale: string, file: File): Promise<AvatarInfo> {
   const formData = new FormData()
   formData.set("file", file)
-  return (await api<AvatarInfo>("/mobile/auth/avatar", { formData, locale })).data
+  return (await api<AvatarInfo>("/mobile/auth/avatar", { formData, locale, timeoutMs: 30_000 })).data
 }
 
 export async function deleteAvatar(locale: string): Promise<void> {

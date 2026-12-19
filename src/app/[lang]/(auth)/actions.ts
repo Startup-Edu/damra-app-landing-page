@@ -6,6 +6,7 @@ import km from "@/i18n/km"
 import en from "@/i18n/en"
 import { isLocale, type Locale } from "@/i18n/config"
 import { ApiError, errorCode } from "@/lib/api-core"
+import { apiMessage } from "@/lib/action-utils"
 import { deviceName } from "@/lib/device-name"
 import { safeNext } from "@/lib/safe-next"
 import { ACCESS_COOKIE, clearSession, writeSession } from "@/lib/session-cookies"
@@ -18,21 +19,18 @@ export interface FormState {
   values?: Record<string, string>
 }
 
+/** `?email=…&next=…`: keeps the page a shared link pointed to until the player is signed in. */
+function authQuery(fd: FormData, params: Record<string, string>) {
+  const next = safeNext(fd.get("next"))
+  return new URLSearchParams({ ...params, ...(next ? { next } : {}) })
+}
+
 const field = (fd: FormData, name: string) => String(fd.get(name) ?? "").trim()
 
 function context(fd: FormData) {
   const raw = fd.get("locale")
   const locale: Locale = isLocale(raw) ? raw : "km"
   return { locale, t: locale === "km" ? km : en }
-}
-
-/** The API's message in the player's language (validation errors: the first field message). */
-function apiError(e: unknown, locale: Locale, fallback: string): string {
-  if (!(e instanceof ApiError)) return fallback
-  if (e.status === 0) return locale === "km" ? km.errors.offline : en.errors.offline
-  const body = (e.details as { body?: Array<{ message?: string; messageKh?: string }> } | undefined)?.body?.[0]
-  if (body?.message) return (locale === "km" && body.messageKh) || body.message
-  return e.localized(locale) || fallback
 }
 
 export async function signInAction(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -52,9 +50,9 @@ export async function signInAction(_prev: FormState, fd: FormData): Promise<Form
     tokens = r.data
   } catch (e) {
     if (e instanceof ApiError && errorCode(e.details) === "EMAIL_NOT_VERIFIED") {
-      redirect(`/${locale}/verify?${new URLSearchParams({ email })}`)
+      redirect(`/${locale}/verify?${authQuery(fd, { email })}`)
     }
-    return { error: apiError(e, locale, t.errors.generic), values }
+    return { error: apiMessage(e, locale, t), values }
   }
   writeSession(await cookies(), tokens)
   redirect(`/${locale}${safeNext(fd.get("next")) ?? ""}`)
@@ -76,9 +74,9 @@ export async function signUpAction(_prev: FormState, fd: FormData): Promise<Form
       body: { name, email, password, confirmed_password: confirmed },
     })
   } catch (e) {
-    return { error: apiError(e, locale, t.errors.generic), values }
+    return { error: apiMessage(e, locale, t), values }
   }
-  redirect(`/${locale}/verify?${new URLSearchParams({ email })}`)
+  redirect(`/${locale}/verify?${authQuery(fd, { email })}`)
 }
 
 export async function verifyAction(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -89,9 +87,9 @@ export async function verifyAction(_prev: FormState, fd: FormData): Promise<Form
   try {
     await publicApi("/mobile/auth/verify-email", { body: { email, otp } })
   } catch (e) {
-    return { error: apiError(e, locale, t.errors.generic) }
+    return { error: apiMessage(e, locale, t) }
   }
-  redirect(`/${locale}/sign-in?${new URLSearchParams({ email, verified: "1" })}`)
+  redirect(`/${locale}/sign-in?${authQuery(fd, { email, verified: "1" })}`)
 }
 
 export async function resendCodeAction(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -100,8 +98,39 @@ export async function resendCodeAction(_prev: FormState, fd: FormData): Promise<
     await publicApi("/mobile/auth/resend-otp", { body: { email: field(fd, "email") } })
     return { notice: t.auth.resent }
   } catch (e) {
-    return { error: apiError(e, locale, t.errors.generic) }
+    return { error: apiMessage(e, locale, t) }
   }
+}
+
+export async function forgotPasswordAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { locale, t } = context(fd)
+  const email = field(fd, "email")
+  if (!email) return { error: t.errors.emailRequired }
+  try {
+    await publicApi("/mobile/auth/forgot-password", { body: { email, locale } })
+    return { notice: t.auth.resetSent }
+  } catch (e) {
+    return { error: apiMessage(e, locale, t), values: { email } }
+  }
+}
+
+export async function resetPasswordAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { locale, t } = context(fd)
+  const email = field(fd, "email")
+  const password = String(fd.get("password") ?? "")
+  const confirmed = String(fd.get("confirmedPassword") ?? "")
+  if (!password) return { error: t.errors.passwordRequired }
+  if (password !== confirmed) return { error: t.errors.passwordsDiffer }
+  try {
+    await publicApi("/mobile/auth/reset-password", {
+      body: { email, token: field(fd, "token"), new_password: password, confirm_password: confirmed },
+    })
+  } catch (e) {
+    return { error: apiMessage(e, locale, t) }
+  }
+  // Every device was signed out, this one included.
+  clearSession(await cookies())
+  redirect(`/${locale}/sign-in?${new URLSearchParams({ email, reset: "1" })}`)
 }
 
 /** Signs out THIS device only (the player's other devices stay signed in). */

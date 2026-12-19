@@ -20,6 +20,9 @@ export interface ContestSummary {
   /** Calendar dates, DD-MM-YYYY. */
   startDate: string
   endDate: string
+  /** The same two with the hour (ISO). */
+  startAt: string
+  endAt: string
   timeLimitMinutes: number
   questionsCount: number
   entryFeeCoins: number
@@ -45,6 +48,8 @@ export interface FeaturedBattle {
   status: ContestStatus
   startDate: string
   endDate: string
+  startAt: string
+  endAt: string
   canJoin: boolean
   joined: boolean
   myStatus: ContestParticipationStatus | null

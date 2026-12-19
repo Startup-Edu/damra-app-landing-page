@@ -136,7 +136,7 @@ async function Content({ params, searchParams, locale, t }: CategoryPageProps & 
       {roadmap.roadmapNodes.length === 0 ? (
         <EmptyState icon="inbox" title={t.learn.noLevels} description={t.learn.noLevelsDesc} />
       ) : (
-        <ol className="flex flex-col gap-3">
+        <ol className="grid gap-3 pb-6 lg:grid-cols-2 lg:items-start">
           {roadmap.roadmapNodes.map((node) => (
             <li key={node.id}>
               <Card>

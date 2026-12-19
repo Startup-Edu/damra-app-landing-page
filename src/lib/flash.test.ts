@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import en from "@/i18n/en"
+import km from "@/i18n/km"
 import { ApiError } from "./api-core"
-import { flashMessage, isFlashCode, noticePath } from "./flash"
+import { FLASH_CODES, flashMessage, isFlashCode, noticePath } from "./flash"
 import { failureCode, formLocale, formText } from "./action-utils"
 
 describe("flash notices", () => {
@@ -9,6 +10,10 @@ describe("flash notices", () => {
     expect(isFlashCode("reward-claimed")).toBe(true)
     expect(isFlashCode("nope")).toBe(false)
     expect(isFlashCode(undefined)).toBe(false)
+  })
+
+  it("has text for every code in both languages", () => {
+    for (const code of FLASH_CODES) for (const t of [en, km]) expect(flashMessage(code, t)?.text, code).toBeTruthy()
   })
 
   it("renders localized success text with values", () => {

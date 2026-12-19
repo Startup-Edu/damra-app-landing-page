@@ -1,5 +1,7 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
 import { getDictionary } from "@/i18n/dictionaries"
+import { FormSkeleton } from "@/components/FormSkeleton"
 import { SignUpForm } from "../forms"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +14,9 @@ export default async function SignUpPage() {
   return (
     <div className="flex flex-col gap-6 pt-8">
       <h1 className="h2 text-ink">{t.auth.signUpTitle}</h1>
-      <SignUpForm locale={locale} t={t} />
+      <Suspense fallback={<FormSkeleton fields={4} />}>
+        <SignUpForm locale={locale} t={t} />
+      </Suspense>
     </div>
   )
 }

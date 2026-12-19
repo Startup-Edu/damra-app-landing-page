@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { notFound, unstable_rethrow } from "next/navigation"
-import { ArrowRight, ChevronLeft, Clock, Coins, Trophy, Users } from "lucide-react"
+import { ArrowRight, Clock, Coins, Trophy, Users } from "lucide-react"
 import { Alert, Badge, Button, Card, EmptyState, Skeleton, buttonClass } from "@/ds"
 import { format } from "@/i18n/config"
 import type { Locale } from "@/i18n/config"
@@ -10,6 +10,7 @@ import { getDictionary } from "@/i18n/dictionaries"
 import type { Dictionary } from "@/i18n/km"
 import { AppBar } from "@/components/AppBar"
 import { FlashNotice } from "@/components/FlashNotice"
+import { optional } from "@/lib/action-utils"
 import { ApiError } from "@/lib/api-core"
 import { formatApiDate, formatNumber } from "@/lib/display"
 import { getContest, getContestLeaderboard, getContestResult } from "@/server/mobile"
@@ -31,15 +32,6 @@ type ContestPageProps = {
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary()
   return { title: t.contests.title }
-}
-
-async function optional<T>(promise: Promise<T>): Promise<T | null> {
-  try {
-    return await promise
-  } catch (error) {
-    unstable_rethrow(error)
-    return null
-  }
 }
 
 function DetailSkeleton() {
@@ -146,10 +138,6 @@ async function Content({ params, searchParams, locale, t }: ContestPageProps & {
 
   return (
     <div className="flex flex-col gap-3 pt-1">
-      <Link href={`/${locale}/contests`} className="caption flex items-center gap-1 text-link">
-        <ChevronLeft size={16} aria-hidden />
-        {t.contests.title}
-      </Link>
       <FlashNotice code={query.flash ?? query.error} t={t} />
 
       <Card>
@@ -157,8 +145,8 @@ async function Content({ params, searchParams, locale, t }: ContestPageProps & {
           <div className="min-w-0">
             <h2 className="h3 text-ink">{contest.title}</h2>
             <p className="caption mt-1 text-ink-muted">
-              {format(t.contests.starts, { date: formatApiDate(contest.startDate, locale) })} ·{" "}
-              {format(t.contests.ends, { date: formatApiDate(contest.endDate, locale) })}
+              {format(t.contests.starts, { date: formatApiDate(contest.startAt, locale, true) })} ·{" "}
+              {format(t.contests.ends, { date: formatApiDate(contest.endAt, locale, true) })}
             </p>
           </div>
           <Badge tone={badge.tone}>{badge.text}</Badge>
@@ -208,15 +196,16 @@ async function Content({ params, searchParams, locale, t }: ContestPageProps & {
           <p className="body-sm text-ink-muted">
             {action === "full"
               ? t.contests.full
-              : action === "viewResult"
-                ? t.contests.ended
-                : action === "viewDetails"
-                  ? contest.joined
+              : contest.status === "CANCELLED"
+                ? t.contests.cancelled
+                : contest.status === "ENDED" || contest.status === "SETTLED"
+                  ? t.contests.ended
+                  : contest.joined
                     ? t.contests.joinHint
-                    : t.contests.ended
-                  : t.contests.closed}
+                    : contest.status === "SCHEDULED"
+                      ? t.contests.joinOpens
+                      : t.contests.closed}
           </p>
-          {action === "full" || action === "closed" ? <Badge tone="neutral">{t.contests.closed}</Badge> : null}
         </Card>
       )}
 
@@ -230,7 +219,7 @@ export default async function ContestPage({ params, searchParams }: ContestPageP
   const { locale, t } = await getDictionary()
   return (
     <>
-      <AppBar title={t.contests.title} actions={<Link href={`/${locale}`} className="caption text-link">{t.common.back}</Link>} />
+      <AppBar title={t.contests.title} back={{ href: `/${locale}/contests`, label: t.contests.title }} />
       <Suspense fallback={<DetailSkeleton />}>
         <Content params={params} searchParams={searchParams} locale={locale} t={t} />
       </Suspense>

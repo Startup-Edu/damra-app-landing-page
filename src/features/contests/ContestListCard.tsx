@@ -20,8 +20,8 @@ export function ContestListCard({ contest, locale, t }: ContestListCardProps) {
   const badge = contestBadge(contest, t, locale)
   const dateLine =
     contest.status === "LIVE" || contest.status === "ENDED" || contest.status === "SETTLED"
-      ? format(t.contests.ends, { date: formatApiDate(contest.endDate, locale) })
-      : format(t.contests.starts, { date: formatApiDate(contest.startDate, locale) })
+      ? format(t.contests.ends, { date: formatApiDate(contest.endAt, locale, true) })
+      : format(t.contests.starts, { date: formatApiDate(contest.startAt, locale, true) })
 
   return (
     <Card>
