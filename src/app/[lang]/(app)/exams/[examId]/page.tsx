@@ -14,6 +14,7 @@ import { examBadge, examStep } from "@/features/exams/labels"
 import type { ExamDetail } from "@/features/exams/types"
 import { ApiError } from "@/lib/api-core"
 import { formatApiDate, formatNumber } from "@/lib/display"
+import { LiveQueries } from "@/lib/live"
 import { getExam } from "@/server/mobile"
 import { examNameAction, registerExamAction } from "../actions"
 
@@ -78,7 +79,9 @@ function Step({ exam, locale, t }: { exam: ExamDetail; locale: Locale; t: Dictio
     case "wait":
       return (
         <Card>
-          <ExamCountdown seconds={exam.countdownSeconds} t={t} />
+          <LiveQueries>
+            <ExamCountdown locale={locale} examId={exam.examId} startAt={exam.startAt} seconds={exam.countdownSeconds} t={t} />
+          </LiveQueries>
         </Card>
       )
     case "sit":

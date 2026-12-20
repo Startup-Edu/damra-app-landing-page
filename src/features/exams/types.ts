@@ -1,4 +1,5 @@
 import type { ReviewItem, ServedQuestion } from "@/features/play/types"
+import type { ExamStep } from "./labels"
 
 export type ExamStatus = "UPCOMING" | "REGISTRATION_OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"
 
@@ -27,6 +28,12 @@ export interface ExamSummary {
 export interface ExamDetail extends ExamSummary {
   registeredCount: number
   countdownSeconds: number
+}
+
+/** What the waiting page asks for: is there something else to do now, or a new start time? */
+export interface ExamNews {
+  step: ExamStep
+  startAt: string
 }
 
 export interface ExamReview extends ExamSummary {

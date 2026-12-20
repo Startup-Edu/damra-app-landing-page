@@ -1,9 +1,15 @@
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import en from "@/i18n/en"
+import { LiveQueries } from "@/lib/live"
+import { ExamCountdown } from "./ExamCountdown"
 import { ExamPlayer } from "./ExamPlayer"
 import { examStep, formatWait } from "./labels"
-import type { ExamSession, ExamSummary } from "./types"
+import type { ExamNews, ExamSession, ExamSummary } from "./types"
+
+const refresh = vi.fn()
+vi.mock("next/navigation", () => ({ useRouter: () => router }))
+const router = { refresh }
 
 type Mine = NonNullable<ExamSummary["myRegistration"]>
 const mine = (over: Partial<Mine> = {}): Mine => ({ status: "REGISTERED", identityVerified: true, fullName: "Dara", score: null, rank: null, ...over })
@@ -30,6 +36,41 @@ describe("formatWait", () => {
     expect(formatWait(65, en)).toBe("01:05")
     expect(formatWait(3_665, en)).toBe("01:01:05")
     expect(formatWait(2 * 86_400 + 60, en)).toBe("2 days 00:01:00")
+  })
+})
+
+describe("ExamCountdown", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    refresh.mockReset()
+  })
+  const wait = async (ms: number) => {
+    await act(() => vi.advanceTimersByTimeAsync(ms))
+    await act(() => vi.advanceTimersByTimeAsync(10)) // React draws when act ends: lets what that started finish
+  }
+
+  it("asks for the page again only when the start has moved or the exam has begun", async () => {
+    vi.useFakeTimers()
+    let news: ExamNews = { step: "wait", startAt: "10:00" }
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(news)))
+    const props = { locale: "en", examId: "e1", t: en } as const
+    const view = render(<ExamCountdown {...props} startAt="10:00" seconds={90} />, { wrapper: LiveQueries })
+    await wait(61_000)
+    expect(fetch).toHaveBeenCalledWith("/en/exams/e1/state", { cache: "no-store" })
+    expect(refresh).not.toHaveBeenCalled()
+
+    news = { step: "wait", startAt: "10:05" }
+    await wait(30_000) // at zero it asks at once
+    expect(refresh).toHaveBeenCalled()
+    view.rerender(<ExamCountdown {...props} startAt="10:05" seconds={5} />)
+    refresh.mockReset()
+    await wait(4_000)
+    expect(refresh).not.toHaveBeenCalled()
+
+    news = { step: "sit", startAt: "10:05" }
+    await wait(7_000)
+    expect(refresh).toHaveBeenCalled()
   })
 })
 

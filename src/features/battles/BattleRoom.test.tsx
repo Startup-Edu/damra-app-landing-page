@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import en from "@/i18n/en"
 import type { ServedQuestion } from "@/features/play/types"
-import { BattleRoom, type BattleRoomProps } from "./BattleRoom"
+import { LiveQueries } from "@/lib/live"
+import { BattleRoom, mergeBattle, type BattleRoomProps } from "./BattleRoom"
 import type { BattlePlayer, BattleState } from "./types"
 
 const question = (index: number): ServedQuestion => ({
@@ -71,11 +72,15 @@ const show = (initial: BattleState) =>
       leaveAction={vi.fn()}
       againAction={vi.fn()}
     />,
+    { wrapper: LiveQueries },
   )
 const poll = () => act(() => vi.advanceTimersByTimeAsync(2100))
 const answerTrue = async () => {
   fireEvent.click(screen.getByLabelText(en.play.true))
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: en.play.submit })))
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: en.play.submit }))
+    await vi.advanceTimersByTimeAsync(1)
+  })
 }
 
 beforeEach(() => {
@@ -87,6 +92,20 @@ afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
   answerAction.mockReset()
+})
+
+describe("mergeBattle", () => {
+  it("drops news from before the last answer", () => {
+    const now = state({ currentQuestionIndex: 1 })
+    expect(mergeBattle(now, state({ currentQuestionIndex: 0 }))).toBe(now)
+    expect(mergeBattle(now, state({ currentQuestionIndex: 1, myScore: 5 })).myScore).toBe(5)
+  })
+
+  it("keeps the first photo link of each player, and shows a newcomer's", () => {
+    const prev = state({ participants: [player({ avatarUrl: "me?1" })] })
+    const next = mergeBattle(prev, state({ participants: [player({ avatarUrl: "me?2", score: 3 }), { ...friend, avatarUrl: "friend?1" }] }))
+    expect(next.participants.map((p) => [p.avatarUrl, p.score])).toEqual([["me?1", 3], ["friend?1", 0]])
+  })
 })
 
 describe("BattleRoom", () => {
