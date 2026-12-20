@@ -78,8 +78,8 @@ Environment (`.env.local`):
 
 | Variable | Purpose |
 |---|---|
-| `DAMRA_API_URL` | API base URL, e.g. `http://localhost:3000/api` |
-| `BFF_SHARED_SECRET` | Optional; signs the forwarded player IP to the API |
+| `DAMRA_API_URL` | API base URL, e.g. `http://localhost:3000/api`. Required on Vercel: `https://api.damra.org/api` |
+| `BFF_SHARED_SECRET` | Signs the forwarded player IP to the API; the same value must be set there. Without it, all players share one sign-up and sign-in limit |
 | `NEXT_PUBLIC_*` | None required — no tokens or secrets are exposed |
 
 The seeded API player is `user@example.com` / `Password@123`.

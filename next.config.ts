@@ -1,5 +1,9 @@
 import type { NextConfig } from "next"
 
+// Without it the live site would call localhost, and every sign-up would fail.
+if (process.env.VERCEL_ENV === "production" && !process.env.DAMRA_API_URL) {
+  throw new Error("Set DAMRA_API_URL in the Vercel project settings, e.g. https://api.damra.org/api")
+}
 const apiUrl = new URL(process.env.DAMRA_API_URL ?? "http://localhost:3000/api")
 
 const securityHeaders = [

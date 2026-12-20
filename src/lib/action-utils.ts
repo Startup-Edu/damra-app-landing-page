@@ -28,7 +28,7 @@ export function failureCode(error: unknown, map: (apiError: ApiError) => FlashCo
 /** The API's message in the player's language (validation errors: the first field message), for forms that stay on screen. */
 export function apiMessage(e: unknown, locale: Locale, t: Dictionary): string {
   if (!(e instanceof ApiError)) return t.errors.generic
-  if (e.status === 0) return t.errors.offline
+  if (e.status === 0) return t.errors.unreachable
   const body = (e.details as { body?: Array<{ message?: string; messageKh?: string }> } | undefined)?.body?.[0]
   if (body?.message) return (locale === "km" && body.messageKh) || body.message
   return e.localized(locale) || t.errors.generic

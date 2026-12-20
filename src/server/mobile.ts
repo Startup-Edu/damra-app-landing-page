@@ -455,7 +455,7 @@ export async function submitExamAnswer(locale: string, examId: string, questionI
 export async function sendStudentId(locale: string, input: { fullName: string; gradeId: string; photo: File }): Promise<void> {
   const formData = new FormData()
   formData.set("file", input.photo)
-  const { fileId } = (await api<{ fileId: string }>("/mobile/files/upload", { formData, locale, timeoutMs: 30_000 })).data
+  const { fileId } = (await api<{ fileId: string }>("/mobile/files/upload", { formData, locale })).data
   await api("/mobile/exams/verify-student", { body: { full_name: input.fullName, grade_id: input.gradeId, student_id_card_file_id: fileId }, locale })
 }
 
@@ -485,7 +485,7 @@ export async function claimDailyReward(locale: string): Promise<{ claimedCoins: 
 export async function uploadAvatar(locale: string, file: File): Promise<AvatarInfo> {
   const formData = new FormData()
   formData.set("file", file)
-  return (await api<AvatarInfo>("/mobile/auth/avatar", { formData, locale, timeoutMs: 30_000 })).data
+  return (await api<AvatarInfo>("/mobile/auth/avatar", { formData, locale })).data
 }
 
 export async function deleteAvatar(locale: string): Promise<void> {

@@ -42,8 +42,11 @@ export interface ApiCall {
   timeoutMs?: number
 }
 
+// shortcut: the free API host sleeps and takes up to a minute to wake; lower to 10 s once it is always on.
+const API_TIMEOUT_MS = 60_000
+
 export async function callApi<T>(path: string, call: ApiCall = {}): Promise<Envelope<T>> {
-  const { method = call.body || call.formData ? "POST" : "GET", body, formData, accessToken, headers = {}, timeoutMs = 10_000 } = call
+  const { method = call.body || call.formData ? "POST" : "GET", body, formData, accessToken, headers = {}, timeoutMs = API_TIMEOUT_MS } = call
   let res: Response
   try {
     res = await fetch(`${API_URL}${path.startsWith("/") ? path : `/${path}`}`, {

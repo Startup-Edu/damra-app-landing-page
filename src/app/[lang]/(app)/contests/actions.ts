@@ -73,7 +73,7 @@ export async function contestAnswerAction(
     }
     return {
       ok: false,
-      message: error instanceof ApiError ? (error.status === 0 ? t.errors.offline : error.localized(language)) : t.errors.generic,
+      message: error instanceof ApiError ? (error.status === 0 ? t.errors.unreachable : error.localized(language)) : t.errors.generic,
     }
   }
 }
