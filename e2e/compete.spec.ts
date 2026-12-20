@@ -199,6 +199,8 @@ test("a player changes name and photo, resets the password by email and deletes 
   const other = await (await browser.newContext()).newPage()
   await other.goto("/en/sign-in")
   await visible(other.getByRole("link", { name: "Forgot your password?" })).click()
+  // The sign-in page has an Email field too, and stays mounted for a moment.
+  await expect(button(other, "Send the link")).toBeVisible()
   await field(other, "Email").fill(email)
   await button(other, "Send the link").click()
   await expect(text(other, "a link is on its way")).toBeVisible()

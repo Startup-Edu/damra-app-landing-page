@@ -41,7 +41,6 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/192", sizes: "192x192", type: "image/png" }],
       },
     ],
-    // Placeholder icons (product name set in type); replace with the brand's app icon before release.
     icons: [
       { src: "/icons/192", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/512", sizes: "512x512", type: "image/png", purpose: "any" },

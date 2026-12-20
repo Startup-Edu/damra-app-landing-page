@@ -7,7 +7,7 @@
  *    must always be fresh and must not outlive a sign-out.
  * Bump VERSION to drop old caches.
  */
-const VERSION = "v2"
+const VERSION = "v3"
 const STATIC_CACHE = `damra-static-${VERSION}`
 const PAGES_CACHE = `damra-pages-${VERSION}`
 const OFFLINE_PAGES = ["/km/offline", "/en/offline"]
