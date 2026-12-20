@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 /**
  * Seconds left, counted on the device from what the server last said. Follows the
@@ -6,8 +6,11 @@ import { useEffect, useState } from "react"
  */
 export function useCountdown(seconds: number): number {
   const [count, setCount] = useState({ from: seconds, left: seconds })
+  const deadline = useRef<{ from: number; end: number } | null>(null)
   useEffect(() => {
-    const end = Date.now() + seconds * 1000
+    // Effects restart when a page Next.js kept in the background is shown again: the end must not move.
+    if (deadline.current?.from !== seconds) deadline.current = { from: seconds, end: Date.now() + seconds * 1000 }
+    const { end } = deadline.current
     const timer = window.setInterval(() => {
       const left = Math.max(0, Math.ceil((end - Date.now()) / 1000))
       setCount({ from: seconds, left })

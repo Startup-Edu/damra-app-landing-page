@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { redirect, unstable_rethrow } from "next/navigation"
 import km from "@/i18n/km"
 import en from "@/i18n/en"
@@ -26,6 +27,7 @@ export async function createBattleAction(fd: FormData): Promise<void> {
     const code = failureCode(error, (e) => (errorCode(e.details) === "no_questions" ? "battle-no-questions" : e.status === 403 ? "package-locked" : "generic"))
     redirect(noticePath(`/${locale}/battles/new`, "error", code))
   }
+  revalidatePath(`/${locale}/compete`)
   redirect(`/${locale}/battles/${battleId}`)
 }
 
@@ -45,6 +47,7 @@ export async function joinBattleAction(fd: FormData): Promise<void> {
     })
     redirect(noticePath(`/${locale}/battles/join`, "error", flash, { code }))
   }
+  revalidatePath(`/${locale}/compete`)
   redirect(`/${locale}/battles/${battleId}`)
 }
 
@@ -56,6 +59,7 @@ export async function leaveBattleAction(fd: FormData): Promise<void> {
   } catch (error) {
     redirect(noticePath(`/${locale}/compete`, "error", failureCode(error, () => "generic")))
   }
+  revalidatePath(`/${locale}/compete`)
   redirect(noticePath(`/${locale}/compete`, "flash", "battle-left"))
 }
 

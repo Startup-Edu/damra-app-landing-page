@@ -95,6 +95,9 @@ async function Content({ searchParams, locale, t }: { searchParams: Query; local
   )
 }
 
+/** Kept for 30 s on the device, so coming back is instant. Actions that change it call revalidatePath. */
+export const unstable_dynamicStaleTime = 30
+
 export default async function HistoryPage({ searchParams }: { searchParams: Query }) {
   const { locale, t } = await getDictionary()
   return (

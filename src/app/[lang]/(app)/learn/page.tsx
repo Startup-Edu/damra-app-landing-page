@@ -83,6 +83,9 @@ async function Categories({ locale, t }: { locale: Locale; t: Dictionary }) {
   )
 }
 
+/** Kept for 30 s on the device, so coming back is instant. Actions that change it call revalidatePath. */
+export const unstable_dynamicStaleTime = 30
+
 export default async function LearnPage() {
   const { locale, t } = await getDictionary()
   return (

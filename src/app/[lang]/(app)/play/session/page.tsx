@@ -66,6 +66,7 @@ async function SessionContent({ locale, t }: { locale: Locale; t: Dictionary }) 
 
   return (
     <QuizPlayer
+      key={active.sessionId}
       locale={locale}
       initial={active}
       labels={t.play}

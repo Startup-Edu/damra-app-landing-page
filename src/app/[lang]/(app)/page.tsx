@@ -76,8 +76,10 @@ function ContinueCard({ data, locale, t }: { data: HomeData; locale: Locale; t: 
 
 async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
   let home: HomeData
+  let active: Awaited<ReturnType<typeof getActiveSession>>
+  let exams: Awaited<ReturnType<typeof getMyExams>> | null
   try {
-    home = await getHome(locale)
+    ;[home, active, exams] = await Promise.all([getHome(locale), optional(getActiveSession(locale)), optional(getMyExams(locale))])
   } catch (error) {
     unstable_rethrow(error)
     return (
@@ -95,7 +97,6 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
     )
   }
 
-  const [active, exams] = await Promise.all([optional(getActiveSession(locale)), optional(getMyExams(locale))])
   const nextExam = exams?.find((exam) => exam.myRegistration?.status !== "COMPLETED")
   const summary = home.userSummary
 
@@ -190,6 +191,9 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
     </div>
   )
 }
+
+/** Kept for 30 s on the device, so coming back is instant. Actions that change it call revalidatePath. */
+export const unstable_dynamicStaleTime = 30
 
 export default async function HomePage() {
   const { locale, t } = await getDictionary()

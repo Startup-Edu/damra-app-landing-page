@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { redirect, unstable_rethrow } from "next/navigation"
 import km from "@/i18n/km"
 import en from "@/i18n/en"
@@ -30,6 +31,8 @@ export async function joinExamAction(fd: FormData): Promise<void> {
     })
     redirect(noticePath(again, "error", flash, { code }))
   }
+  revalidatePath(`/${locale}/compete`)
+  revalidatePath(`/${locale}`)
   redirect(noticePath(`/${locale}/exams/${examId}`, "flash", "exam-joined"))
 }
 
@@ -49,6 +52,8 @@ export async function registerExamAction(fd: FormData): Promise<void> {
     })
     redirect(noticePath(page, "error", flash))
   }
+  revalidatePath(`/${locale}/compete`)
+  revalidatePath(`/${locale}`)
   redirect(noticePath(page, "flash", "exam-joined"))
 }
 

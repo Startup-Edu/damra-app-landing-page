@@ -171,6 +171,9 @@ async function Content({ searchParams, locale, t }: { searchParams: Promise<Reco
   )
 }
 
+/** Kept for 30 s on the device, so coming back is instant. Actions that change it call revalidatePath. */
+export const unstable_dynamicStaleTime = 30
+
 export default async function WalletPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale, t } = await getDictionary()
   return (
