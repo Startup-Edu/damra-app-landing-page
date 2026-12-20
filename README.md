@@ -169,7 +169,7 @@ npm run typecheck        # tsc --noEmit
 npm run lint             # eslint
 npm test                 # Vitest: helpers, dictionaries, answer shapes, QuizPlayer, ContestPlayer, contest status
 npm run build            # production build + prerender
-npm run check:bundle     # first-load JS budget (200 KB gzip) for every key screen
+npm run check:bundle     # first-load JS budget (200 KB gzip; 210 KB for the two live screens with TanStack Query)
 npm run e2e              # node e2e/prepare-db.mjs && playwright test
 ```
 

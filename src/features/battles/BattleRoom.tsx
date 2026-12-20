@@ -1,11 +1,13 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Alert, Avatar, Badge, Button, Card, Dialog, Progress, buttonClass, cx } from "@/ds"
 import { format, type Locale } from "@/i18n/config"
 import type { Dictionary } from "@/i18n/km"
 import { formatNumber, localizedText } from "@/lib/display"
+import { fetchState } from "@/lib/live"
 import { useCountdown } from "@/lib/use-countdown"
 import { formatCountdown } from "@/features/play/answers"
 import { QuestionCard } from "@/features/play/QuestionCard"
@@ -27,72 +29,48 @@ export interface BattleRoomProps {
   againAction: (fd: FormData) => Promise<void>
 }
 
-/** The state for the battle's players; null when it can't be had (offline, signed out, server error). */
-async function fetchBattle(locale: string, battleId: string): Promise<BattleState | null> {
-  try {
-    const res = await fetch(`/${locale}/battles/${battleId}/state`, { cache: "no-store" })
-    // Signed out, the request ends on a sign-in page instead of data.
-    return res.ok && !res.redirected ? ((await res.json()) as BattleState) : null
-  } catch {
-    return null
-  }
+/**
+ * What to show when `next` arrives. News asked for before the last answer was counted is dropped, and
+ * photo links, which are new on every answer, keep their first value so the pictures don't flicker.
+ */
+export function mergeBattle(prev: BattleState | undefined, next: BattleState): BattleState {
+  if (!prev) return next
+  if (next.currentQuestionIndex < prev.currentQuestionIndex) return prev
+  const photos = new Map(prev.participants.map((p) => [p.userId, p.avatarUrl]))
+  return { ...next, participants: next.participants.map((p) => ({ ...p, avatarUrl: photos.get(p.userId) ?? p.avatarUrl })) }
 }
+
+const isOver = (battle: BattleState) => battle.status === "COMPLETED" || battle.status === "CANCELLED"
 
 /** One battle from waiting room to standings. Asks the server for news every 2 seconds while the tab is visible. */
 export function BattleRoom({ locale, initial, labels: t, playLabels, startAction, giveUpAction, answerAction, leaveAction, againAction }: BattleRoomProps) {
-  const [battle, setBattle] = useState(initial)
-  const [lost, setLost] = useState(false)
+  const id = initial.battleId
+  const queryClient = useQueryClient()
+  const queryKey = ["battle", id]
+  const {
+    data: battle,
+    isError,
+    isPaused,
+  } = useQuery({
+    queryKey,
+    queryFn: () => fetchState<BattleState>(`/${locale}/battles/${id}/state`),
+    initialData: initial,
+    staleTime: POLL_MS,
+    enabled: (query) => !query.state.data || !isOver(query.state.data),
+    refetchInterval: POLL_MS,
+    // Runs for polled news and for setQueryData alike.
+    structuralSharing: (prev, next) => mergeBattle(prev as BattleState | undefined, next as BattleState),
+  })
+  const receive = (next: BattleState) => queryClient.setQueryData<BattleState>(queryKey, next)
+  const over = isOver(battle)
+  const lost = isError || isPaused // isPaused: the phone is offline
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [last, setLast] = useState<{ number: number; correct: boolean; score: number } | null>(null)
   const [confirming, setConfirming] = useState(false)
-  const answered = useRef(initial.currentQuestionIndex)
   const questionRef = useRef<HTMLDivElement>(null)
   const left = useCountdown(battle.remainingSeconds)
-  const id = battle.battleId
-  const over = battle.status === "COMPLETED" || battle.status === "CANCELLED"
   const me = battle.participants.find((p) => p.isMe)
-
-  const receive = useCallback((next: BattleState) => {
-    // Asked before the last answer was counted: the next one is right.
-    if (next.currentQuestionIndex < answered.current) return
-    answered.current = next.currentQuestionIndex
-    setBattle((prev) => ({
-      ...next,
-      // Photo links are new on every answer; keeping the first one stops the pictures from flickering.
-      participants: next.participants.map((p) => ({
-        ...p,
-        avatarUrl: prev.participants.find((old) => old.userId === p.userId)?.avatarUrl ?? p.avatarUrl,
-      })),
-    }))
-  }, [])
-
-  useEffect(() => {
-    if (over) return
-    let stopped = false
-    let asking = false
-    let timer: number
-    const ask = async () => {
-      window.clearTimeout(timer)
-      if (!document.hidden && !asking) {
-        asking = true
-        const next = await fetchBattle(locale, id)
-        asking = false
-        if (stopped) return
-        setLost(!next)
-        if (next) receive(next)
-      }
-      window.clearTimeout(timer)
-      timer = window.setTimeout(ask, POLL_MS)
-    }
-    timer = window.setTimeout(ask, POLL_MS)
-    document.addEventListener("visibilitychange", ask)
-    return () => {
-      stopped = true
-      window.clearTimeout(timer)
-      document.removeEventListener("visibilitychange", ask)
-    }
-  }, [id, locale, over, receive])
 
   const run = async (action: () => Promise<BattleActionResult>) => {
     setPending(true)
@@ -113,16 +91,19 @@ export function BattleRoom({ locale, initial, labels: t, playLabels, startAction
     if (!result.ok) return setError(result.message)
     if ("battle" in result) return receive(result.battle) // answered before, or the battle has ended
     const data = result.answer
-    answered.current = data.currentQuestionIndex
     setLast({ number: data.currentQuestionIndex, correct: data.isCorrect, score: data.scoreEarned })
-    setBattle((prev) => ({
-      ...prev,
-      currentQuestion: data.nextQuestion,
-      currentQuestionIndex: data.currentQuestionIndex,
-      myScore: data.myScore,
-      myFinished: data.isFinished,
-      participants: prev.participants.map((p) => (p.isMe ? { ...p, score: data.myScore, answeredCount: data.currentQuestionIndex } : p)),
-    }))
+    queryClient.setQueryData<BattleState>(
+      queryKey,
+      (prev) =>
+        prev && {
+          ...prev,
+          currentQuestion: data.nextQuestion,
+          currentQuestionIndex: data.currentQuestionIndex,
+          myScore: data.myScore,
+          myFinished: data.isFinished,
+          participants: prev.participants.map((p) => (p.isMe ? { ...p, score: data.myScore, answeredCount: data.currentQuestionIndex } : p)),
+        },
+    )
     // The answered question is gone from the page: keyboard and screen reader users continue at the next one.
     questionRef.current?.focus()
   }

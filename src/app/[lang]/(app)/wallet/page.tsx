@@ -71,8 +71,8 @@ function RewardCard({ wallet, locale, t }: { wallet: WalletData; locale: Locale;
                 key={item.day}
                 className={
                   claimed
-                    ? "rounded-md border border-success bg-success-soft p-2 text-center"
-                    : "rounded-md border border-line bg-surface p-2 text-center"
+                    ? "rounded-md bg-success-soft p-2 text-center"
+                    : "rounded-md bg-surface-sunken p-2 text-center"
                 }
               >
                 <p className="caption text-ink-muted">{format(t.wallet.rewardDay, { day: item.day })}</p>
@@ -133,7 +133,7 @@ async function Content({ searchParams, locale, t }: { searchParams: Promise<Reco
         {wallet.transactions.length === 0 ? (
           <EmptyState icon="inbox" title={t.wallet.noTransactions} description={t.wallet.noTransactionsDesc} />
         ) : (
-          <ul className="flex flex-col divide-y divide-line">
+          <ul className="flex flex-col gap-1">
             {wallet.transactions.map((tx) => (
               <li key={tx.id} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
                 <div className="min-w-0">
@@ -152,7 +152,7 @@ async function Content({ searchParams, locale, t }: { searchParams: Promise<Reco
       </Card>
 
       <Card title={t.wallet.store} description={t.wallet.storeUnavailable}>
-        <ul className="flex flex-col divide-y divide-line">
+        <ul className="flex flex-col gap-1">
           {packages.map((pkg) => (
             <li key={pkg.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
               <div className="min-w-0">
@@ -170,6 +170,9 @@ async function Content({ searchParams, locale, t }: { searchParams: Promise<Reco
     </div>
   )
 }
+
+/** Kept for 30 s on the device, so coming back is instant. Actions that change it call revalidatePath. */
+export const unstable_dynamicStaleTime = 30
 
 export default async function WalletPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale, t } = await getDictionary()

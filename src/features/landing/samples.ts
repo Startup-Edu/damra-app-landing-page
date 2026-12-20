@@ -72,18 +72,16 @@ export const SAMPLES: Sample[] = [
         leftItems: [
           { id: "kh", textEn: "Cambodia", textKh: "កម្ពុជា" },
           { id: "jp", textEn: "Japan", textKh: "ជប៉ុន" },
-          { id: "th", textEn: "Thailand", textKh: "ថៃ" },
         ],
         rightItems: [
           { id: "tokyo", textEn: "Tokyo", textKh: "តូក្យូ" },
-          { id: "bangkok", textEn: "Bangkok", textKh: "បាងកក" },
           { id: "phnom-penh", textEn: "Phnom Penh", textKh: "ភ្នំពេញ" },
         ],
       },
     }),
-    answer: { pairs: [{ leftId: "kh", rightId: "phnom-penh" }, { leftId: "jp", rightId: "tokyo" }, { leftId: "th", rightId: "bangkok" }] },
-    explanationEn: "Cambodia: Phnom Penh. Japan: Tokyo. Thailand: Bangkok.",
-    explanationKh: "កម្ពុជា៖ ភ្នំពេញ។ ជប៉ុន៖ តូក្យូ។ ថៃ៖ បាងកក។",
+    answer: { pairs: [{ leftId: "kh", rightId: "phnom-penh" }, { leftId: "jp", rightId: "tokyo" }] },
+    explanationEn: "Cambodia: Phnom Penh. Japan: Tokyo.",
+    explanationKh: "កម្ពុជា៖ ភ្នំពេញ។ ជប៉ុន៖ តូក្យូ។",
   },
   {
     question: served(4, {

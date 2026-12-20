@@ -82,7 +82,7 @@ function Leaderboard({ data, locale, t }: { data: ContestLeaderboard; locale: Lo
       {data.entries.length === 0 ? (
         <EmptyState icon="inbox" title={t.contests.noScores} description={t.contests.noScoresDesc} />
       ) : (
-        <ul className="flex flex-col divide-y divide-line">
+        <ul className="flex flex-col gap-1">
           {data.entries.map((row, index) => (
             <li key={`${index}-${row.rank}-${row.name ?? "player"}`} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
               <span className="caption w-7 tabular-nums text-ink-muted">#{row.rank}</span>

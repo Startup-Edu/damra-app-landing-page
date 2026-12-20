@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { Alert, Button, Card, EmptyState, Progress, buttonClass } from "@/ds"
 import { RichText } from "@/components/RichText"
@@ -8,6 +8,7 @@ import { format } from "@/i18n/config"
 import type { Locale } from "@/i18n/config"
 import type { Dictionary } from "@/i18n/km"
 import { formatNumber, localizedText } from "@/lib/display"
+import { useCountdown } from "@/lib/use-countdown"
 import type { AnswerActionResult, AnswerResult, PlaySnapshot, PlaySummary, ServedQuestion } from "./types"
 import { formatCountdown } from "./answers"
 import { QuestionCard } from "./QuestionCard"
@@ -35,14 +36,8 @@ export function QuizPlayer({ locale, initial, labels, answerAction, learnHref, h
   const [showSummary, setShowSummary] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [remaining, setRemaining] = useState(initial.remainingSeconds)
+  const remaining = useCountdown(initial.remainingSeconds)
   const expired = remaining <= 0
-
-  useEffect(() => {
-    if (showSummary) return
-    const timer = window.setInterval(() => setRemaining((seconds) => Math.max(0, seconds - 1)), 1000)
-    return () => window.clearInterval(timer)
-  }, [showSummary])
 
   const submit = async (answer: unknown) => {
     if (!question || pending) return

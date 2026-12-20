@@ -21,9 +21,9 @@ const TYPE_ICONS = {
 }
 const keysOf = <T extends object>(o: T) => Object.keys(o) as (keyof T)[]
 
-function Section({ id, title, lead, sunken, children }: { id?: string; title: string; lead?: string; sunken?: boolean; children: ReactNode }) {
+function Section({ id, title, lead, raised, children }: { id?: string; title: string; lead?: string; raised?: boolean; children: ReactNode }) {
   return (
-    <section id={id} className={cx("scroll-mt-16 py-16 lg:py-24", sunken && "bg-surface-sunken")}>
+    <section id={id} className={cx("scroll-mt-16 py-16 lg:py-24", raised && "bg-surface-raised")}>
       <div className={WIDTH}>
         <h2 className="text-balance text-ink [font:var(--text-h2)] lg:[font:var(--text-h1)]">{title}</h2>
         {lead ? <p className="body-lg mt-3 max-w-2xl text-ink-muted">{lead}</p> : null}
@@ -43,7 +43,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   return (
     <>
-      <header className="sticky top-0 z-10 bg-surface pt-[env(safe-area-inset-top)] shadow-xs">
+      <header className="sticky top-0 z-10 bg-surface pt-[env(safe-area-inset-top)]">
         <div className={cx(WIDTH, "flex h-16 items-center gap-2")}>
           <Brand className="mr-auto" />
           <nav aria-label={l.nav.label} className="mr-4 hidden gap-6 lg:flex">
@@ -87,7 +87,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
           </div>
         </section>
 
-        <Section id="learn" title={l.features.title} lead={l.features.lead} sunken>
+        <Section id="learn" title={l.features.title} lead={l.features.lead} raised>
           <ul className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {keysOf(FEATURE_ICONS).map((key) => {
               const FeatureIcon = FEATURE_ICONS[key]
@@ -120,7 +120,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
           </ol>
         </Section>
 
-        <Section id="questions" title={l.types.title} lead={l.types.lead} sunken>
+        <Section id="questions" title={l.types.title} lead={l.types.lead} raised>
           <ul className="grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {keysOf(TYPE_ICONS).map((type) => {
               const TypeIcon = TYPE_ICONS[type]
@@ -143,7 +143,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
               { lang: "km", name: "ខ្មែរ", question: bilingual.question.questionTextKh, why: bilingual.explanationKh },
               { lang: "en", name: "English", question: bilingual.question.questionTextEn, why: bilingual.explanationEn },
             ].map((side) => (
-              <div key={side.lang} lang={side.lang} className="rounded-lg bg-surface-sunken p-6">
+              <div key={side.lang} lang={side.lang} className="rounded-lg bg-surface-raised p-6">
                 <p className="label text-primary-text">{side.name}</p>
                 <p className="h4 mt-3 text-ink">{side.question}</p>
                 <p className="body mt-2 text-ink-muted">{side.why}</p>
@@ -152,7 +152,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
           </div>
         </Section>
 
-        <Section id="teachers" title={l.teachers.title} lead={l.teachers.lead} sunken>
+        <Section id="teachers" title={l.teachers.title} lead={l.teachers.lead} raised>
           <ul className="grid gap-x-12 gap-y-4 md:grid-cols-2">
             {[l.teachers.write, l.teachers.import, l.teachers.exams, l.teachers.results, l.teachers.contests, l.teachers.approve].map((text) => (
               <li key={text} className="body flex gap-3 text-ink">
@@ -162,7 +162,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href={`${DASHBOARD_URL}/auth/register`} className={buttonClass({ size: "lg" })}>
+            <a href={`${DASHBOARD_URL}/auth/register`} className={buttonClass({ variant: "primary", size: "lg" })}>
               {l.teachers.signUp}
             </a>
             <a href={`${DASHBOARD_URL}/auth/login`} className={buttonClass({ variant: "ghost", size: "lg" })}>
@@ -172,9 +172,9 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
         </Section>
 
         <Section id="faq" title={l.faq.title}>
-          <div className="max-w-3xl divide-y divide-line">
+          <div className="flex max-w-3xl flex-col gap-2">
             {[l.faq.free, l.faq.coins, l.faq.battles, l.faq.exam, l.faq.device, l.faq.offline, l.faq.account, l.faq.teacher].map((item) => (
-              <details key={item.q} className="group">
+              <details key={item.q} className="group rounded-lg bg-surface-raised px-4 sm:px-6">
                 <summary className="h4 flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <Icon name="chevron-down" className="text-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" />

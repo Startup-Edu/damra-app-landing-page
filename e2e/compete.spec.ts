@@ -238,3 +238,87 @@ test("a player changes name and photo, resets the password by email and deletes 
   await expect(text(other, "Your account was deleted.")).toBeVisible()
   expect(await db(`SELECT 1 FROM users WHERE email = $1 OR name = 'Vuthy Keo'`, [email])).toHaveLength(0)
 })
+
+/** Opens a tab from the menu and waits until it's there: the page before it can have links with the same names. */
+async function tab(page: Page, name: "Home" | "Learn" | "Compete" | "Me") {
+  await visible(page.getByRole("link", { name, exact: true })).first().click()
+  await expect(page).toHaveURL(name === "Home" ? /\/en$/ : new RegExp(`/en/${name.toLowerCase()}$`))
+  await expect(visible(page.getByRole("heading", { level: 1 }))).toHaveText(name === "Home" ? /Damra|Home/ : name)
+}
+
+test("tabs are kept for a moment, but never an old balance, an old battle or another student's data", async ({ browser }) => {
+  const page = await player(browser, "Kosal")
+  await player(browser, "Maly") // only creates the account
+  const coins = visible(page.locator('a[href="/en/wallet"]'))
+  await expect(coins).toContainText("0")
+
+  await test.step("coming back to a tab doesn't ask the server again", async () => {
+    // Only pages opened from inside the app are kept, not the one shown after signing in.
+    for (const [name, shown] of [["Learn", "Pick a subject"], ["Home", "Hello, Kosal"], ["Learn", "Pick a subject"]] as const) {
+      await tab(page, name)
+      await expect(text(page, shown)).toBeVisible()
+    }
+    await db(`UPDATE users SET name = 'Renamed' WHERE email = $1`, [`kosal-${run}@example.test`])
+    await tab(page, "Home")
+    await expect(text(page, "Hello, Kosal")).toBeVisible()
+    await db(`UPDATE users SET name = 'Kosal' WHERE email = $1`, [`kosal-${run}@example.test`])
+  })
+
+  await test.step("a claimed reward shows on Home at once", async () => {
+    await coins.click()
+    await button(page, "Claim reward").click()
+    await expect(button(page, "Claim reward")).toHaveCount(0)
+    await tab(page, "Home")
+    await expect(coins).toContainText("10")
+  })
+
+  await test.step("a new battle shows on Compete at once, and is gone once closed", async () => {
+    await tab(page, "Compete")
+    await expect(text(page, "Your open battles")).toHaveCount(0)
+    await visible(page.getByRole("link", { name: "Create a battle" })).click()
+    await field(page, "Subject").selectOption({ label: "Mathematics" })
+    await button(page, "Open the room").click()
+    await expect(text(page, "Players 1/2")).toBeVisible()
+    await tab(page, "Compete")
+    await expect(text(page, "Your open battles")).toBeVisible()
+
+    await visible(page.getByRole("link", { name: "Open", exact: true })).click()
+    await page.context().setOffline(true)
+    await expect(text(page, "Connection lost. Trying again.")).toBeVisible()
+    await page.context().setOffline(false)
+    await expect(text(page, "Connection lost. Trying again.")).toHaveCount(0)
+    await button(page, "Close the room").click()
+    await expect(page).toHaveURL(/\/en\/compete/)
+    await expect(text(page, "Your open battles")).toHaveCount(0)
+  })
+
+  await test.step("a quiz continues at the right question", async () => {
+    await tab(page, "Learn")
+    await visible(page.getByRole("link", { name: /Mathematics/ })).click()
+    await visible(page.getByRole("button", { name: "Start", exact: true })).first().click()
+    await expect(text(page, "Question 1 of 5")).toBeVisible()
+    await fillRightAnswer(page)
+    await submit(page)
+    await button(page, "Next question").click()
+    await expect(text(page, "Question 2 of 5")).toBeVisible()
+    await tab(page, "Home")
+    await visible(page.getByRole("link", { name: "Resume" })).click()
+    await expect(text(page, "Question 2 of 5")).toBeVisible()
+  })
+
+  await test.step("the next student on this phone sees only their own data", async () => {
+    await tab(page, "Me")
+    await expect(text(page, `kosal-${run}@example.test`)).toBeVisible()
+    await button(page, "Sign out").click()
+    await visible(page.getByRole("link", { name: "I already have an account" })).click()
+    await field(page, "Email").fill(`maly-${run}@example.test`)
+    await field(page, "Password").fill(PASSWORD)
+    await button(page, "Sign in").click()
+    await expect(text(page, "Hello, Maly")).toBeVisible()
+    await expect(coins).toContainText("0")
+    await expect(visible(page.getByRole("link", { name: "Resume" }))).toHaveCount(0)
+    await tab(page, "Me")
+    await expect(text(page, `maly-${run}@example.test`)).toBeVisible()
+    await expect(text(page, "Kosal")).toHaveCount(0)
+  })
+})

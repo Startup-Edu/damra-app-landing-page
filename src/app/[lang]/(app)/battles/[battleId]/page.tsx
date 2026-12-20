@@ -10,6 +10,7 @@ import { LoadError } from "@/components/LoadError"
 import { ApiError } from "@/lib/api-core"
 import { BattleRoom } from "@/features/battles/BattleRoom"
 import type { BattleState } from "@/features/battles/types"
+import { LiveQueries } from "@/lib/live"
 import { getBattle } from "@/server/mobile"
 import { answerBattleAction, createBattleAction, giveUpBattleAction, leaveBattleAction, startBattleAction } from "../actions"
 
@@ -33,18 +34,19 @@ async function Content({ params, locale, t }: { params: Params; locale: Locale; 
     return <LoadError t={t} href={`/${locale}/battles/${battleId}`} />
   }
   return (
-    <BattleRoom
-      key={battleId}
-      locale={locale}
-      initial={battle}
-      labels={t.battles}
-      playLabels={t.play}
-      startAction={startBattleAction}
-      giveUpAction={giveUpBattleAction}
-      answerAction={answerBattleAction}
-      leaveAction={leaveBattleAction}
-      againAction={createBattleAction}
-    />
+    <LiveQueries key={battleId}>
+      <BattleRoom
+        locale={locale}
+        initial={battle}
+        labels={t.battles}
+        playLabels={t.play}
+        startAction={startBattleAction}
+        giveUpAction={giveUpBattleAction}
+        answerAction={answerBattleAction}
+        leaveAction={leaveBattleAction}
+        againAction={createBattleAction}
+      />
+    </LiveQueries>
   )
 }
 

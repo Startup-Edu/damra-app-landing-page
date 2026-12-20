@@ -76,8 +76,10 @@ function ContinueCard({ data, locale, t }: { data: HomeData; locale: Locale; t: 
 
 async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
   let home: HomeData
+  let active: Awaited<ReturnType<typeof getActiveSession>>
+  let exams: Awaited<ReturnType<typeof getMyExams>> | null
   try {
-    home = await getHome(locale)
+    ;[home, active, exams] = await Promise.all([getHome(locale), optional(getActiveSession(locale)), optional(getMyExams(locale))])
   } catch (error) {
     unstable_rethrow(error)
     return (
@@ -95,7 +97,6 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
     )
   }
 
-  const [active, exams] = await Promise.all([optional(getActiveSession(locale)), optional(getMyExams(locale))])
   const nextExam = exams?.find((exam) => exam.myRegistration?.status !== "COMPLETED")
   const summary = home.userSummary
 
@@ -175,7 +176,7 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
               <li key={collection.id}>
                 <Link
                   href={`/${locale}/learn/${collection.id}`}
-                  className="flex h-full flex-col justify-between gap-2 rounded-lg border border-line bg-surface-raised p-3 transition-colors hover:bg-surface-hover"
+                  className="flex h-full flex-col justify-between gap-2 rounded-lg bg-surface-raised p-3 transition-colors hover:bg-surface-hover"
                 >
                   <span className="body-sm font-medium text-ink">{collection.name}</span>
                   <span className="caption text-ink-muted">
@@ -190,6 +191,9 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
     </div>
   )
 }
+
+/** Kept for 30 s on the device, so coming back is instant. Actions that change it call revalidatePath. */
+export const unstable_dynamicStaleTime = 30
 
 export default async function HomePage() {
   const { locale, t } = await getDictionary()

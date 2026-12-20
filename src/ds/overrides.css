@@ -17,6 +17,90 @@
 :root:not([data-theme="dark"]) {
   --primary: var(--brand-600);
   --primary-hover: var(--brand-700);
+  /* 4. Flat look: a light grey page with white blocks (the dark theme already had this contrast).
+   *    Control outlines are a step darker, to stay at 3:1 on the grey page. */
+  --surface: var(--neutral-50);
+  --line-strong: #7b858a;
+}
+
+/* Flat look, both themes: fill and space separate things. Only inputs and checkboxes keep an outline. */
+:root {
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+.ds-card,
+.ds-table-wrap {
+  border: 0;
+}
+.ds-card.is-interactive:hover {
+  background: var(--surface-hover);
+}
+.ds-card__foot,
+.ds-tabs__list {
+  border: 0;
+}
+.ds-btn--secondary {
+  border-color: transparent;
+}
+/* White on the grey page, grey on a white block. */
+.ds-card .ds-btn--secondary,
+.ds-dialog .ds-btn--secondary {
+  background: var(--surface-hover);
+}
+.ds-card .bg-surface-sunken .ds-btn--secondary {
+  background: var(--surface-raised);
+}
+.ds-btn.ds-btn--secondary:hover:not(:disabled) {
+  background: var(--line);
+}
+.ds-alert--neutral,
+.ds-tag {
+  background: var(--surface-hover);
+  border-color: transparent;
+}
+.ds-tag.is-selected,
+.ds-pages__n.is-current {
+  border-color: transparent;
+}
+/* Notices sit on the opposite colour of the page: plain buttons take the notice's text colour. */
+.ds-toast .ds-btn--ghost {
+  color: inherit;
+}
+.ds-toast .ds-btn--ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+/* Stands for a block that is still loading. */
+.ds-skeleton {
+  background: var(--surface-raised);
+  border-radius: var(--radius-lg);
+}
+
+/* Answers to a question: full-width rows, easy to hit with a thumb. */
+.answer-rows,
+.answer-rows .ds-radiogroup__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.answer-rows .ds-check {
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  transition: background-color 120ms ease-out;
+}
+.answer-rows .ds-check__box {
+  margin-top: 0;
+}
+.answer-rows .ds-check:hover {
+  background: var(--surface-hover);
+}
+.answer-rows .ds-check:has(:checked) {
+  background: var(--primary-soft);
 }
 
 /* App-wide basics on top of the design system's body rule. */

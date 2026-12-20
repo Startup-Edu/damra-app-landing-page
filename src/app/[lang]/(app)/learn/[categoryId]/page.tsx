@@ -57,7 +57,7 @@ function SubcategoryList({ details, locale, t }: { details: Extract<CategoryDeta
           <li key={sub.id}>
             <Link
               href={`/${locale}/learn/${sub.id}`}
-              className="flex min-h-20 flex-col justify-center gap-2 rounded-lg border border-line bg-surface-raised p-4 transition-colors hover:bg-surface-hover"
+              className="flex min-h-20 flex-col justify-center gap-2 rounded-lg bg-surface-raised p-4 transition-colors hover:bg-surface-hover"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="body font-medium text-ink">{sub.name}</span>
@@ -160,7 +160,7 @@ async function Content({ params, searchParams, locale, t }: CategoryPageProps & 
                     <p className="body-sm text-ink-muted">{t.learn.noPackages}</p>
                   ) : (
                     node.packages.map((quizPackage) => (
-                      <div key={quizPackage.id} className="rounded-md border border-line bg-surface p-3">
+                      <div key={quizPackage.id} className="rounded-md bg-surface-sunken p-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="body-sm font-medium text-ink">{quizPackage.title}</p>

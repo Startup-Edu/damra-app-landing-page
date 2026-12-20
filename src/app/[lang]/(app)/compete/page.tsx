@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+import { Suspense, cache } from "react"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { Badge, Button, Card, Skeleton, TextField, buttonClass } from "@/ds"
@@ -26,8 +26,19 @@ async function Notice({ searchParams, t }: { searchParams: Query; t: Dictionary 
   return <FlashNotice code={query.flash ?? query.error} t={t} />
 }
 
+/** Shared by the sections below: ready together, they appear together. React holds back parts that arrive one by one. */
+const load = cache(async (locale: Locale) => {
+  const [battles, exams, live, upcoming] = await Promise.all([
+    optional(getBattles(locale)),
+    optional(getMyExams(locale)),
+    optional(getContests(locale, "live", 1, 2)),
+    optional(getContests(locale, "upcoming", 1, 2)),
+  ])
+  return { battles, exams, contests: [...(live?.items ?? []), ...(upcoming?.items ?? [])].slice(0, 2) }
+})
+
 async function OpenBattles({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const battles = await optional(getBattles(locale))
+  const { battles } = await load(locale)
   if (!battles?.length) return null
   return (
     <Card title={t.battles.yours}>
@@ -43,7 +54,7 @@ async function OpenBattles({ locale, t }: { locale: Locale; t: Dictionary }) {
               </p>
               <Badge tone={battle.status === "WAITING" ? "info" : "danger"}>{battle.status === "WAITING" ? t.battles.waiting : t.battles.running}</Badge>
             </div>
-            <Link href={`/${locale}/battles/${battle.battleId}`} className={buttonClass({ variant: "primary", size: "lg" })}>
+            <Link href={`/${locale}/battles/${battle.battleId}`} className={buttonClass({ variant: battle.status === "WAITING" ? "secondary" : "primary", size: "lg" })}>
               {t.battles.open}
             </Link>
           </li>
@@ -54,17 +65,18 @@ async function OpenBattles({ locale, t }: { locale: Locale; t: Dictionary }) {
 }
 
 async function MyExams({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const exams = await optional(getMyExams(locale))
-  if (!exams?.length) return null
-  return exams.map((exam) => <ExamCard key={exam.examId} exam={exam} locale={locale} t={t} />)
+  const { exams } = await load(locale)
+  return exams?.map((exam) => <ExamCard key={exam.examId} exam={exam} locale={locale} t={t} />)
 }
 
 async function Contests({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const [live, upcoming] = await Promise.all([optional(getContests(locale, "live", 1, 2)), optional(getContests(locale, "upcoming", 1, 2))])
-  const contests = [...(live?.items ?? []), ...(upcoming?.items ?? [])].slice(0, 2)
+  const { contests } = await load(locale)
   if (!contests.length) return <p className="body-sm text-ink-muted">{t.contests.noContestsDesc}</p>
   return contests.map((contest) => <ContestListCard key={contest.contestId} contest={contest} locale={locale} t={t} />)
 }
+
+/** Kept for 30 s on the device, so coming back is instant. Actions that change it call revalidatePath. */
+export const unstable_dynamicStaleTime = 30
 
 export default async function CompetePage({ searchParams }: { searchParams: Query }) {
   const { locale, t } = await getDictionary()
@@ -117,7 +129,7 @@ export default async function CompetePage({ searchParams }: { searchParams: Quer
             <Card>
               <p className="body-sm text-ink-muted">{t.exams.intro}</p>
               <div className="mt-4 flex flex-col gap-2">
-                <Link href={`/${locale}/exams/join`} className={buttonClass({ variant: "primary", size: "lg", fullWidth: true })}>
+                <Link href={`/${locale}/exams/join`} className={buttonClass({ variant: "secondary", size: "lg", fullWidth: true })}>
                   {t.exams.enterCode}
                 </Link>
                 <Link href={`/${locale}/exams`} className={buttonClass({ variant: "secondary", size: "lg", fullWidth: true })}>

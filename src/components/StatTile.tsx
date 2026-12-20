@@ -13,7 +13,7 @@ export function StatTile({ label, value, icon, href, tone }: { label: string; va
       <span className="h4 tabular-nums text-ink">{value}</span>
     </>
   )
-  const className = "flex flex-col gap-1 rounded-lg border border-line bg-surface-raised p-3"
+  const className = "flex flex-col gap-1 rounded-lg bg-surface-raised p-3"
   return href ? (
     <Link href={href} className={cx(className, "transition-colors hover:bg-surface-hover")}>
       {body}

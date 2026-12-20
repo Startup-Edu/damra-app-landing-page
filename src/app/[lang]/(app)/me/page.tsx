@@ -77,6 +77,9 @@ function Row({ href, title, text }: { href: string; title: string; text: string 
   )
 }
 
+/** Kept for 30 s on the device, so coming back is instant. Actions that change it call revalidatePath. */
+export const unstable_dynamicStaleTime = 30
+
 export default async function MePage() {
   const { locale, t } = await getDictionary()
   return (
@@ -90,7 +93,7 @@ export default async function MePage() {
         </div>
         <div className="flex flex-col gap-4">
           <Card>
-            <ul className="-my-2 divide-y divide-line">
+            <ul className="-my-2">
               <Row href={`/${locale}/me/edit`} title={t.me.edit} text={t.me.editDesc} />
               <Row href={`/${locale}/me/history`} title={t.history.title} text={t.me.historyDesc} />
               <Row href={`/${locale}/me/student-id`} title={t.student.title} text={t.me.studentIdDesc} />

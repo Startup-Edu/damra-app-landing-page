@@ -15,6 +15,7 @@
     "e2e": "node e2e/prepare-db.mjs && playwright test"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
     "katex": "0.19.1",
     "lucide-react": "^1.59.0",
     "next": "16.4.6",

@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { Alert, Button, Card, EmptyState, Progress, buttonClass } from "@/ds"
 import { format } from "@/i18n/config"
 import type { Locale } from "@/i18n/config"
 import type { Dictionary } from "@/i18n/km"
 import { formatNumber } from "@/lib/display"
+import { useCountdown } from "@/lib/use-countdown"
 import { formatCountdown } from "@/features/play/answers"
 import { QuestionCard } from "@/features/play/QuestionCard"
 import type { ServedQuestion } from "@/features/play/types"
@@ -31,7 +32,8 @@ export function ContestPlayer({ locale, initial, labels, contestLabels, answerAc
   const [nextQuestion, setNextQuestion] = useState<ServedQuestion | null>(null)
   const [score, setScore] = useState(initial.score)
   const [index, setIndex] = useState(initial.currentQuestionIndex)
-  const [remaining, setRemaining] = useState(initial.remainingSeconds)
+  const [seconds, setSeconds] = useState(initial.remainingSeconds)
+  const remaining = useCountdown(seconds)
   const [feedback, setFeedback] = useState<boolean | null>(null)
   const [finished, setFinished] = useState(initial.myStatus === "COMPLETED" || !initial.currentQuestion)
   const [pending, setPending] = useState(false)
@@ -39,12 +41,6 @@ export function ContestPlayer({ locale, initial, labels, contestLabels, answerAc
   const [timeUp, setTimeUp] = useState(false)
   const expired = remaining <= 0 || timeUp
   const total = Math.max(1, initial.totalQuestions)
-
-  useEffect(() => {
-    if (finished || expired) return
-    const timer = window.setInterval(() => setRemaining((seconds) => Math.max(0, seconds - 1)), 1000)
-    return () => window.clearInterval(timer)
-  }, [expired, finished])
 
   const submit = async (answer: unknown) => {
     if (!question || pending || feedback !== null) return
@@ -62,7 +58,7 @@ export function ContestPlayer({ locale, initial, labels, contestLabels, answerAc
     setScore(data.score)
     setIndex(data.currentQuestionIndex)
     setNextQuestion(data.nextQuestion ?? null)
-    if (typeof data.remainingSeconds === "number") setRemaining(Math.max(0, data.remainingSeconds))
+    if (typeof data.remainingSeconds === "number") setSeconds(data.remainingSeconds)
     if (data.isFinished) setFinished(true)
   }
 

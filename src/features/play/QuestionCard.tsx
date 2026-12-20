@@ -50,11 +50,11 @@ export function QuestionCard({ question, locale, labels, disabled, onSubmit }: Q
       </div>
       {question.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- optional question media from the API
-        <img src={question.imageUrl} alt="" className="w-full rounded-md border border-line object-cover" />
+        <img src={question.imageUrl} alt="" className="w-full rounded-md object-cover" />
       ) : null}
 
       {question.questionType === "MCQ" ? (
-        <RadioGroup
+        <RadioGroup className="answer-rows"
           name={`q-${question.questionId}`}
           label={labels.choose}
           value={draft.optionId}
@@ -64,7 +64,7 @@ export function QuestionCard({ question, locale, labels, disabled, onSubmit }: Q
       ) : null}
 
       {question.questionType === "TRUE_FALSE" ? (
-        <RadioGroup
+        <RadioGroup className="answer-rows"
           name={`q-${question.questionId}`}
           label={labels.choose}
           value={draft.bool === undefined ? undefined : String(draft.bool)}
@@ -77,7 +77,7 @@ export function QuestionCard({ question, locale, labels, disabled, onSubmit }: Q
       ) : null}
 
       {question.questionType === "MULTI_SELECT" ? (
-        <fieldset className="flex flex-col gap-1">
+        <fieldset className="answer-rows">
           <legend className="ds-field__label">{labels.multiHint}</legend>
           {(question.content.options ?? []).map((option) => (
             <Checkbox
@@ -113,7 +113,7 @@ export function QuestionCard({ question, locale, labels, disabled, onSubmit }: Q
           {draft.order.map((id, index) => {
             const item = question.content.items?.find((candidate) => candidate.id === id)
             return (
-              <div key={id} className="flex min-h-12 items-center gap-2 rounded-md border border-line bg-surface px-3 py-2">
+              <div key={id} className="flex min-h-12 items-center gap-2 rounded-md bg-surface-sunken px-3 py-2">
                 <span className="caption w-5 text-ink-subtle">{index + 1}</span>
                 <span className="body-sm flex-1 text-ink"><RichText inline text={item ? itemText(item, locale) : id} /></span>
                 <IconButton
@@ -144,7 +144,7 @@ export function QuestionCard({ question, locale, labels, disabled, onSubmit }: Q
             const pick = (rightId: string) => patch({ pairs: { ...draft.pairs, [left.id]: rightId } })
             // A native dropdown can't draw formulas or x².
             return matches.some(({ text }) => isFormatted(text)) ? (
-              <RadioGroup
+              <RadioGroup className="answer-rows"
                 key={left.id}
                 name={`q-${question.questionId}-${left.id}`}
                 label={label}

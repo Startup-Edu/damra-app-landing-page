@@ -7,6 +7,8 @@ import { join } from "node:path"
 // Next.js 16 + React 19 alone are ~170 KB gzip (react-dom 70, router ~85); this budget
 // catches growth in OUR code. First paint does not wait for JS: shells are prerendered HTML.
 const BUDGET_KB = Number(process.env.JS_BUDGET_KB ?? 200)
+/** Live screens carry TanStack Query (about 10 KB). */
+const LIVE_PAGES = { "km/battles/[battleId]": 210, "km/exams/[examId]": 210 }
 const PAGES = [
   "km/landing",
   "km/welcome",
@@ -53,8 +55,9 @@ for (const page of PAGES) {
     if (existsSync(file)) total += gzipSync(readFileSync(file)).length
   }
   const kb = total / 1024
-  const ok = kb <= BUDGET_KB
+  const budget = LIVE_PAGES[page] ?? BUDGET_KB
+  const ok = kb <= budget
   if (!ok) failed = true
-  console.log(`${ok ? "✓" : "✗"} /${page}: ${kb.toFixed(1)} KB gzip JS in ${srcs.length} files (budget ${BUDGET_KB} KB)`)
+  console.log(`${ok ? "✓" : "✗"} /${page}: ${kb.toFixed(1)} KB gzip JS in ${srcs.length} files (budget ${budget} KB)`)
 }
 process.exit(failed ? 1 : 0)
