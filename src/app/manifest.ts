@@ -7,7 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Damra",
     short_name: "Damra",
     description: "Learn like a genius. Compete like a champion. — រៀនដូចអ្នកពូកែ។ ប្រកួតដូចជើងឯក។",
-    start_url: "/",
+    // Signed in, proxy.ts sends this to the player's home; signed out, the app opens here and not on the landing page.
+    start_url: "/welcome",
     scope: "/",
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],

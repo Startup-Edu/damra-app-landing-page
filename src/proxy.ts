@@ -5,7 +5,7 @@ import { clientIpHeaders, visitorIp } from "@/lib/client-ip"
 import { ACCESS_COOKIE, REFRESH_COOKIE, clearSession, expiresSoon, writeRequestSession, writeSession } from "@/lib/session-cookies"
 
 /** Pages a signed-out visitor may open (after the locale segment). */
-const PUBLIC_PATHS = ["/welcome", "/sign-in", "/sign-up", "/verify", "/offline"]
+const PUBLIC_PATHS = ["/landing", "/welcome", "/sign-in", "/sign-up", "/verify", "/offline"]
 /** Public pages a signed-in player is sent away from. */
 const GUEST_ONLY = ["/welcome", "/sign-in", "/sign-up", "/verify"]
 
@@ -14,7 +14,8 @@ const matches = (rest: string, list: string[]) => list.some((p) => rest === p ||
 /**
  * Runs before every page request:
  * 1. adds the locale segment (/km or /en) when it's missing;
- * 2. sends signed-out visitors to /welcome, and signed-in players away from the auth pages;
+ * 2. shows signed-out visitors the landing page at /km and /en, sends them to /welcome from any
+ *    other player page, and sends signed-in players away from the auth pages;
  * 3. refreshes the access token shortly before it expires — Server Components
  *    can't set cookies, so this is the one place that can — and passes the new
  *    token to this same request.
@@ -48,8 +49,13 @@ export async function proxy(req: NextRequest) {
   }
 
   if (!refreshToken) {
+    if (rest === "/") {
+      const url = req.nextUrl.clone()
+      url.pathname = `/${locale}/landing`
+      return remember(NextResponse.rewrite(url))
+    }
     if (matches(rest, PUBLIC_PATHS)) return remember(NextResponse.next())
-    return to("/welcome", rest === "/" ? undefined : { next: `${rest}${search}` })
+    return to("/welcome", { next: `${rest}${search}` })
   }
 
   if (matches(rest, GUEST_ONLY)) return to("/")

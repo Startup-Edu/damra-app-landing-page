@@ -8,6 +8,7 @@ import { join } from "node:path"
 // catches growth in OUR code. First paint does not wait for JS: shells are prerendered HTML.
 const BUDGET_KB = Number(process.env.JS_BUDGET_KB ?? 200)
 const PAGES = [
+  "km/landing",
   "km/welcome",
   "km",
   "km/sign-in",

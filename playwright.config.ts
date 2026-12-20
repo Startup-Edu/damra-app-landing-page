@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test"
 
 /**
  * End-to-end: the real API (on the throwaway damra_ci_check DB, port 3100) and
- * the production build of the PWA (port 3002). Run with `npm run e2e`, which
+ * the production build of the PWA (port 3102, so `npm run dev` can stay open). Run with `npm run e2e`, which
  * recreates the database first.
  */
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -18,7 +18,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   use: {
-    baseURL: "http://localhost:3002",
+    baseURL: "http://localhost:3102",
     locale: "km-KH",
     trace: "retain-on-failure",
   },
@@ -38,11 +38,14 @@ export default defineConfig({
         RATE_LIMIT_ENABLED: "false",
         RATE_LIMIT_AUTH_ENABLED: "false",
         BFF_SHARED_SECRET: SECRET,
+        // Made-up: the API refuses placeholder mail settings before it reaches the no-send transport.
+        SMTP_USER: "e2e@example.test",
+        SMTP_PASS: "e2e-not-a-real-password",
       },
     },
     {
-      command: "npx next start --port 3002",
-      url: "http://localhost:3002/manifest.webmanifest",
+      command: "npx next start --port 3102",
+      url: "http://localhost:3102/manifest.webmanifest",
       reuseExistingServer: false,
       timeout: 120_000,
       env: { DAMRA_API_URL: "http://localhost:3100/api", BFF_SHARED_SECRET: SECRET },

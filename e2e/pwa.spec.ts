@@ -5,7 +5,7 @@ test("manifest, service worker and security headers are hardened", async ({ requ
   expect(manifest).toMatchObject({
     name: "Damra",
     display: "standalone",
-    start_url: "/",
+    start_url: "/welcome",
     prefer_related_applications: false,
   })
   expect(manifest.display_override).toEqual(["standalone", "minimal-ui"])
