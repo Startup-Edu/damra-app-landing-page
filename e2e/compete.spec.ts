@@ -213,6 +213,7 @@ test("a player changes name and photo, resets the password by email and deletes 
   await field(other, "Confirm password").fill(changed)
   await button(other, "Save new password").click()
   await expect(text(other, "Your password was changed.")).toBeVisible()
+  expect(JSON.parse(await readFile(MAIL_FILE, "utf8")).text).toContain("http://localhost:3102/en/forgot-password")
   await signIn(other, email, changed)
 
   // The first phone was signed out by the reset.
