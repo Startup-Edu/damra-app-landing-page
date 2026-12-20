@@ -91,7 +91,7 @@ export function InstallPrompt({ labels, bottomClass }: { labels: InstallLabels; 
             {labels.action}
           </Button>
         ) : null}
-        <IconButton icon="x" label={event ? labels.later : labels.close} size="sm" onClick={close} className="text-ink-inverse" />
+        <IconButton icon="x" label={event ? labels.later : labels.close} size="sm" onClick={close} />
       </Toast>
     </div>
   )

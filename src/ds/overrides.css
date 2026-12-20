@@ -64,6 +64,13 @@
 .ds-pages__n.is-current {
   border-color: transparent;
 }
+/* Notices sit on the opposite colour of the page: plain buttons take the notice's text colour. */
+.ds-toast .ds-btn--ghost {
+  color: inherit;
+}
+.ds-toast .ds-btn--ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
 /* Stands for a block that is still loading. */
 .ds-skeleton {
   background: var(--surface-raised);
