@@ -1,7 +1,9 @@
+import { readFile } from "node:fs/promises"
 import { devices, expect, test } from "@playwright/test"
 
 const devicesPixel = () => devices["Pixel 7"]
 import { db, setOtp } from "./db"
+import { MAIL_FILE } from "../playwright.config"
 
 const API = "http://localhost:3100/api"
 const email = `e2e-${Date.now()}@example.test`
@@ -67,6 +69,10 @@ test("sign up → verify with the emailed code → sign in → home", async ({ p
   await page.getByRole("button", { name: "បង្កើតគណនី" }).click()
   await expect(page).toHaveURL(/\/km\/verify\?email=/)
   await expect(page.getByText(email)).toBeVisible()
+  // The email is in the language the player uses.
+  const mail = JSON.parse(await readFile(MAIL_FILE, "utf8"))
+  expect(mail.to).toBe(email)
+  expect(mail.text).toContain("សូមបញ្ចូលលេខកូដនេះ")
 
   // Wrong code first: the API's Khmer message is shown.
   await setOtp(email, "123456")

@@ -71,7 +71,7 @@ export async function signUpAction(_prev: FormState, fd: FormData): Promise<Form
   if (password !== confirmed) return { error: t.errors.passwordsDiffer, values }
   try {
     await publicApi("/mobile/auth/register", {
-      body: { name, email, password, confirmed_password: confirmed },
+      body: { name, email, password, confirmed_password: confirmed, locale },
     })
   } catch (e) {
     return { error: apiMessage(e, locale, t), values }
@@ -95,7 +95,7 @@ export async function verifyAction(_prev: FormState, fd: FormData): Promise<Form
 export async function resendCodeAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const { locale, t } = context(fd)
   try {
-    await publicApi("/mobile/auth/resend-otp", { body: { email: field(fd, "email") } })
+    await publicApi("/mobile/auth/resend-otp", { body: { email: field(fd, "email"), locale } })
     return { notice: t.auth.resent }
   } catch (e) {
     return { error: apiMessage(e, locale, t) }
@@ -123,7 +123,7 @@ export async function resetPasswordAction(_prev: FormState, fd: FormData): Promi
   if (password !== confirmed) return { error: t.errors.passwordsDiffer }
   try {
     await publicApi("/mobile/auth/reset-password", {
-      body: { email, token: field(fd, "token"), new_password: password, confirm_password: confirmed },
+      body: { email, token: field(fd, "token"), new_password: password, confirm_password: confirmed, locale },
     })
   } catch (e) {
     return { error: apiMessage(e, locale, t) }
