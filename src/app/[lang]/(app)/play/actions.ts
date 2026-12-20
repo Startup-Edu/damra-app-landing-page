@@ -23,6 +23,6 @@ export async function answerQuestionAction(locale: string, sessionId: string, qu
     return { ok: true, data }
   } catch (error) {
     unstable_rethrow(error)
-    return { ok: false, message: error instanceof ApiError ? (error.status === 0 ? t.errors.offline : error.localized(language)) : t.errors.generic }
+    return { ok: false, message: error instanceof ApiError ? (error.status === 0 ? t.errors.unreachable : error.localized(language)) : t.errors.generic }
   }
 }

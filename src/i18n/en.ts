@@ -146,7 +146,7 @@ const en: Dictionary = {
   },
   errors: {
     generic: "Something went wrong. Try again.",
-    offline: "You're offline. Check your connection and try again.",
+    unreachable: "We can't reach Damra right now. Wait a moment and try again.",
     emailRequired: "Enter your email.",
     passwordRequired: "Enter your password.",
     nameRequired: "Enter your name.",
