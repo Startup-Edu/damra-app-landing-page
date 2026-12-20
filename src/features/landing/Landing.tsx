@@ -162,7 +162,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href={`${DASHBOARD_URL}/auth/register`} className={buttonClass({ size: "lg" })}>
+            <a href={`${DASHBOARD_URL}/auth/register`} className={buttonClass({ variant: "primary", size: "lg" })}>
               {l.teachers.signUp}
             </a>
             <a href={`${DASHBOARD_URL}/auth/login`} className={buttonClass({ variant: "ghost", size: "lg" })}>

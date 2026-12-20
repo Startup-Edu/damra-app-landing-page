@@ -22,8 +22,8 @@ describe("landing page samples", () => {
     expect(answer("ORDER", {})).toBe(false) // as first shown
     expect(answer("TRUE_FALSE", { bool: true })).toBe(true)
     expect(answer("TRUE_FALSE", { bool: false })).toBe(false)
-    expect(answer("MATCHING", { pairs: { th: "bangkok", kh: "phnom-penh", jp: "tokyo" } })).toBe(true)
-    expect(answer("MATCHING", { pairs: { th: "tokyo", kh: "phnom-penh", jp: "bangkok" } })).toBe(false)
+    expect(answer("MATCHING", { pairs: { kh: "phnom-penh", jp: "tokyo" } })).toBe(true)
+    expect(answer("MATCHING", { pairs: { kh: "tokyo", jp: "phnom-penh" } })).toBe(false)
   })
 
   it("ignores picking order and spaces, and accepts Khmer digits", () => {
