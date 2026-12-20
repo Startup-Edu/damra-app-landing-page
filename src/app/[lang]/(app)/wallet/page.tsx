@@ -175,7 +175,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   const { locale, t } = await getDictionary()
   return (
     <>
-      <AppBar title={t.wallet.title} />
+      <AppBar title={t.wallet.title} back={{ href: `/${locale}`, label: t.nav.home }} />
       <Suspense fallback={<WalletSkeleton />}>
         <Content searchParams={searchParams} locale={locale} t={t} />
       </Suspense>

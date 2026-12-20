@@ -1,22 +1,26 @@
 import type { Locale } from "@/i18n/config"
 import type { AnswerItem } from "@/features/play/types"
 
-const EN_DATE = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric" })
-const EN_DATE_TIME = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })
-const KM_DATE = new Intl.DateTimeFormat("km-KH", { day: "numeric", month: "short", year: "numeric" })
-const KM_DATE_TIME = new Intl.DateTimeFormat("km-KH", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })
+// Pages are drawn on a server that may run in another country: always Cambodian time.
+const date = (locale: string, time?: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Phnom_Penh", ...time })
+const TIME = { hour: "numeric", minute: "2-digit" } as const
+const EN_DATE = date("en-US")
+const EN_DATE_TIME = date("en-US", TIME)
+const KM_DATE = date("km-KH")
+const KM_DATE_TIME = date("km-KH", TIME)
 
 /**
  * Formats API dates. Mobile endpoints send calendar dates as `DD-MM-YYYY`
  * (home's featured contest end date; seeded data) while sessions send ISO
- * strings. Parsed as a local date so the calendar day never shifts.
+ * strings. Read as a day in Cambodia so the calendar day never shifts.
  */
 export function formatApiDate(value: string | null | undefined, locale: Locale, withTime = false): string {
   if (!value) return "—"
   const calendar = /^(\d{2})-(\d{2})-(\d{4})(?:[ T].*)?$/.exec(value)
   let date: Date
   if (calendar) {
-    date = new Date(Number(calendar[3]), Number(calendar[2]) - 1, Number(calendar[1]))
+    date = new Date(`${calendar[3]}-${calendar[2]}-${calendar[1]}T00:00:00+07:00`)
   } else {
     const ms = Date.parse(value)
     if (!Number.isFinite(ms)) return value

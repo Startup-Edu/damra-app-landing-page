@@ -10,6 +10,8 @@ const contest = (overrides: Partial<ContestSummary> = {}): ContestSummary => ({
   thumbnailUrl: null,
   startDate: "12-12-2026",
   endDate: "19-12-2026",
+  startAt: "2026-12-12T01:30:00.000Z",
+  endAt: "2026-12-19T10:00:00.000Z",
   timeLimitMinutes: 30,
   questionsCount: 10,
   entryFeeCoins: 10,

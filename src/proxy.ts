@@ -2,12 +2,16 @@ import { NextResponse, type NextRequest } from "next/server"
 import { isLocale, LOCALE_COOKIE, negotiateLocale } from "@/i18n/config"
 import { refreshSession } from "@/lib/api-core"
 import { clientIpHeaders, visitorIp } from "@/lib/client-ip"
+import { safeNext } from "@/lib/safe-next"
 import { ACCESS_COOKIE, REFRESH_COOKIE, clearSession, expiresSoon, writeRequestSession, writeSession } from "@/lib/session-cookies"
 
 /** Pages a signed-out visitor may open (after the locale segment). */
-const PUBLIC_PATHS = ["/landing", "/welcome", "/sign-in", "/sign-up", "/verify", "/offline"]
+const PUBLIC_PATHS = ["/landing", "/welcome", "/sign-in", "/sign-up", "/verify", "/offline", "/forgot-password", "/reset-password"]
 /** Public pages a signed-in player is sent away from. */
 const GUEST_ONLY = ["/welcome", "/sign-in", "/sign-up", "/verify"]
+
+/** Set while a page is being asked for again with the tokens another request just fetched. */
+const RETRY_COOKIE = "dp_retry"
 
 const matches = (rest: string, list: string[]) => list.some((p) => rest === p || rest.startsWith(`${p}/`))
 
@@ -43,10 +47,13 @@ export async function proxy(req: NextRequest) {
   }
   const to = (path: string, params?: Record<string, string>) => {
     const url = req.nextUrl.clone()
-    url.pathname = `/${locale}${path}`
-    url.search = params ? `?${new URLSearchParams(params)}` : ""
+    const [target, query] = path.split("?")
+    url.pathname = `/${locale}${target}`
+    url.search = params ? `?${new URLSearchParams(params)}` : (query ?? "")
     return remember(NextResponse.redirect(url))
   }
+  const here = `${rest}${search}`
+  const next = safeNext(req.nextUrl.searchParams.get("next")) ?? "/"
 
   if (!refreshToken) {
     if (rest === "/") {
@@ -55,28 +62,38 @@ export async function proxy(req: NextRequest) {
       return remember(NextResponse.rewrite(url))
     }
     if (matches(rest, PUBLIC_PATHS)) return remember(NextResponse.next())
-    return to("/welcome", { next: `${rest}${search}` })
+    return to("/welcome", { next: here })
   }
 
-  if (matches(rest, GUEST_ONLY)) return to("/")
+  // The API turned the access token away (server/api.ts): only a refresh can tell whether the session is over.
+  const rejected = rest === "/sign-in" && req.nextUrl.searchParams.get("reason") === "session"
+  if (matches(rest, GUEST_ONLY) && !rejected) return to(next)
 
-  if (expiresSoon(accessToken, 60)) {
+  if (rejected || expiresSoon(accessToken, 60)) {
     const ip = visitorIp((n) => req.headers.get(n))
     const result = await refreshSession(refreshToken, clientIpHeaders(ip))
     if (result.ok) {
       // Hand the new tokens to this request (so Server Components see them) and to the browser.
       writeRequestSession(req.cookies, result)
-      const res = NextResponse.next({ request: { headers: req.headers } })
+      const res = rejected ? to(next) : NextResponse.next({ request: { headers: req.headers } })
       writeSession(res.cookies, result)
       return remember(res)
     }
-    if (result.reason === "invalid") {
-      const res = to("/sign-in", { reason: "session" })
+    // "superseded": a parallel request, on another server, has the new tokens. Once its answer
+    // has reached the browser, the same page opens with them; a second miss means they were lost.
+    const retried = req.cookies.has(RETRY_COOKIE)
+    if (result.reason === "superseded" && !retried && expiresSoon(accessToken, 0)) {
+      await new Promise((r) => setTimeout(r, 500))
+      const res = NextResponse.redirect(req.nextUrl)
+      res.cookies.set(RETRY_COOKIE, "1", { path: "/", maxAge: 10, httpOnly: true, sameSite: "lax" })
+      return remember(res)
+    }
+    if (result.reason === "invalid" || (result.reason === "superseded" && retried && expiresSoon(accessToken, 0))) {
+      const res = to("/sign-in", { reason: "session", ...(rejected || here === "/" ? {} : { next: here }) })
       clearSession(res.cookies)
       return res
     }
-    // "superseded": a parallel request already refreshed; "unavailable": API down —
-    // continue; the page shows its own error or offline state.
+    // "unavailable": API down — continue; the page shows its own error or offline state.
   }
 
   return remember(NextResponse.next())

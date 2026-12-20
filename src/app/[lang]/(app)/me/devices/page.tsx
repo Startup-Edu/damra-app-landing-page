@@ -1,5 +1,4 @@
 import { Suspense } from "react"
-import Link from "next/link"
 import type { Metadata } from "next"
 import { unstable_rethrow } from "next/navigation"
 import { Badge, Button, Card, EmptyState, Skeleton } from "@/ds"
@@ -52,7 +51,7 @@ async function Content({ searchParams, locale, t }: { searchParams: Promise<Reco
 
   const others = sessions.filter((session) => !session.current)
   return (
-    <div className="flex flex-col gap-3 pt-2">
+    <div className="flex max-w-3xl flex-col gap-3 pt-2 pb-6">
       <FlashNotice code={query.flash ?? query.error} t={t} amount={query.amount} count={query.count} />
       {sessions.length === 0 ? (
         <Card>
@@ -106,7 +105,7 @@ export default async function DevicesPage({ searchParams }: { searchParams: Prom
   const { locale, t } = await getDictionary()
   return (
     <>
-      <AppBar title={t.sessions.title} actions={<Link href={`/${locale}/me`} className="caption text-link">{t.common.back}</Link>} />
+      <AppBar title={t.sessions.title} back={{ href: `/${locale}/me`, label: t.nav.me }} />
       <Suspense fallback={<DevicesSkeleton />}>
         <Content searchParams={searchParams} locale={locale} t={t} />
       </Suspense>

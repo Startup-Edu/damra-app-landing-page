@@ -95,7 +95,7 @@ export default async function ContestPlayPage({ params }: PlayPageProps) {
   const { locale, t } = await getDictionary()
   return (
     <>
-      <AppBar title={t.contests.title} actions={<Link href={`/${locale}/contests`} className="caption text-link">{t.common.back}</Link>} />
+      <AppBar title={t.contests.title} back={{ href: `/${locale}/contests`, label: t.contests.title }} />
       <Suspense fallback={<PlaySkeleton />}>
         <Content params={params} locale={locale} t={t} />
       </Suspense>

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { ArrowUpDown, CircleCheckBig, Coins, Link2, ListChecks, Map, Medal, TextCursorInput, ToggleLeft, Trophy } from "lucide-react"
-import { Badge, Icon, buttonClass, cx } from "@/ds"
+import { ArrowUpDown, CircleCheckBig, ClipboardCheck, Coins, Link2, ListChecks, Map, Medal, Swords, TextCursorInput, ToggleLeft, Trophy } from "lucide-react"
+import { Icon, buttonClass, cx } from "@/ds"
 import type { Locale } from "@/i18n/config"
 import type { Dictionary } from "@/i18n/km"
 import { DASHBOARD_URL } from "@/lib/site"
@@ -9,7 +9,7 @@ import { SAMPLES } from "./samples"
 import { TryQuiz } from "./TryQuiz"
 
 const WIDTH = "mx-auto w-full max-w-6xl px-4 sm:px-6"
-const FEATURE_ICONS = { paths: Map, contests: Trophy, coins: Coins, leaderboard: Medal }
+const FEATURE_ICONS = { paths: Map, battles: Swords, exams: ClipboardCheck, contests: Trophy, coins: Coins, leaderboard: Medal }
 const TYPE_ICONS = {
   MCQ: CircleCheckBig,
   MULTI_SELECT: ListChecks,
@@ -47,7 +47,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
           <span className="h3 mr-auto font-bold text-ink">{t.appName}</span>
           <nav aria-label={l.nav.label} className="mr-4 hidden gap-6 lg:flex">
             {keysOf(sections).map((id) => (
-              <a key={id} href={`#${id}`} className="label text-ink-muted hover:text-ink">
+              <a key={id} href={`#${id}`} className="label py-2 text-ink-muted hover:text-ink">
                 {sections[id]}
               </a>
             ))}
@@ -87,7 +87,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
         </section>
 
         <Section id="learn" title={l.features.title} lead={l.features.lead} sunken>
-          <ul className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
+          <ul className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {keysOf(FEATURE_ICONS).map((key) => {
               const FeatureIcon = FEATURE_ICONS[key]
               return (
@@ -106,7 +106,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
         </Section>
 
         <Section title={l.steps.title}>
-          <ol className="grid gap-8 md:grid-cols-3 md:gap-12">
+          <ol className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-12">
             {[l.steps.one, l.steps.two, l.steps.three].map((step, i) => (
               <li key={step.title}>
                 <span className="text-primary-text [font:var(--text-display)]" aria-hidden>
@@ -137,7 +137,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
         </Section>
 
         <Section title={l.bilingual.title} lead={l.bilingual.lead}>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {[
               { lang: "km", name: "ខ្មែរ", question: bilingual.question.questionTextKh, why: bilingual.explanationKh },
               { lang: "en", name: "English", question: bilingual.question.questionTextEn, why: bilingual.explanationEn },
@@ -153,7 +153,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
 
         <Section id="teachers" title={l.teachers.title} lead={l.teachers.lead} sunken>
           <ul className="grid gap-x-12 gap-y-4 md:grid-cols-2">
-            {[l.teachers.write, l.teachers.import, l.teachers.contests, l.teachers.approve].map((text) => (
+            {[l.teachers.write, l.teachers.import, l.teachers.exams, l.teachers.results, l.teachers.contests, l.teachers.approve].map((text) => (
               <li key={text} className="body flex gap-3 text-ink">
                 <Icon name="check" className="mt-0.5 text-primary-text" />
                 {text}
@@ -170,21 +170,9 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
           </div>
         </Section>
 
-        <Section title={l.soon.title}>
-          <ul className="grid gap-8 md:grid-cols-2 md:gap-12">
-            {[l.soon.battles, l.soon.exams].map((item) => (
-              <li key={item.title}>
-                <Badge>{t.common.comingSoon}</Badge>
-                <h3 className="h4 mt-3 text-ink">{item.title}</h3>
-                <p className="body mt-1 text-ink-muted">{item.body}</p>
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        <Section id="faq" title={l.faq.title} sunken>
+        <Section id="faq" title={l.faq.title}>
           <div className="max-w-3xl divide-y divide-line">
-            {[l.faq.free, l.faq.coins, l.faq.device, l.faq.offline, l.faq.teacher].map((item) => (
+            {[l.faq.free, l.faq.coins, l.faq.battles, l.faq.exam, l.faq.device, l.faq.offline, l.faq.account, l.faq.teacher].map((item) => (
               <details key={item.q} className="group">
                 <summary className="h4 flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-ink [&::-webkit-details-marker]:hidden">
                   {item.q}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react"
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react"
 import { cx } from "../cx"
 import { Icon } from "./Icon"
 import { IconButton } from "./Button"
@@ -122,26 +122,31 @@ export interface DialogProps {
   children?: ReactNode
 }
 
+/** The browser keeps Tab inside the dialog; closing it puts focus back on the button that opened it. */
+const showAsModal = (dialog: HTMLDialogElement) => {
+  dialog.showModal()
+  return () => dialog.close()
+}
+
 /** Modal dialog with scrim; closes on Escape and scrim click when onClose is given. */
 export function Dialog({ open, title, description, onClose, closeLabel = "Close", actions, size = "md", tone, children }: DialogProps) {
   const tid = useId()
-  useEffect(() => {
-    if (!open || !onClose) return
-    const k = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    }
-    document.addEventListener("keydown", k)
-    return () => document.removeEventListener("keydown", k)
-  }, [open, onClose])
   if (!open) return null
   return (
-    <div
+    <dialog
+      ref={showAsModal}
       className="ds-dialog__scrim"
+      role={tone === "danger" ? "alertdialog" : undefined}
+      aria-labelledby={tid}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose?.()
+      }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose?.()
       }}
     >
-      <div className={cx("ds-dialog", `ds-dialog--${size}`)} role={tone === "danger" ? "alertdialog" : "dialog"} aria-modal aria-labelledby={tid}>
+      <div className={cx("ds-dialog", `ds-dialog--${size}`)}>
         <header className="ds-dialog__head">
           <h2 id={tid} className="ds-dialog__title">
             {title}
@@ -152,6 +157,6 @@ export function Dialog({ open, title, description, onClose, closeLabel = "Close"
         {children ? <div className="ds-dialog__body">{children}</div> : null}
         {actions ? <footer className="ds-dialog__foot">{actions}</footer> : null}
       </div>
-    </div>
+    </dialog>
   )
 }

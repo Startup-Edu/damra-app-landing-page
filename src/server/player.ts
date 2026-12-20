@@ -1,5 +1,6 @@
 import "server-only"
 import { api } from "./api"
+import type { AvatarInfo } from "./mobile"
 
 /** `GET /mobile/auth/me` — the signed-in player (same endpoint native apps use). */
 export interface Player {
@@ -7,7 +8,7 @@ export interface Player {
   email: string
   name: string
   role: string
-  avatar: { fileId: string; originalName: string | null; fileName: string } | null
+  avatar: AvatarInfo | null
 }
 
 export async function getPlayer(locale: string): Promise<Player> {

@@ -1,17 +1,11 @@
-import { expect, test, type Locator, type Page } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
+import { fillRightAnswer, signIn, visible } from "./play"
 
 const EMAIL = "user@example.com"
 const PASSWORD = "Password@123"
 
-const visible = (locator: Locator) => locator.filter({ visible: true })
-const field = (page: Page, label: string, exact = false) => visible(page.getByLabel(label, { exact }))
-
 async function login(page: Page) {
-  await page.goto("/en/sign-in")
-  await field(page, "Email").fill(EMAIL)
-  await field(page, "Password").fill(PASSWORD)
-  await page.getByRole("button", { name: "Sign in", exact: true }).click()
-  await expect(page).toHaveURL(/\/en$/)
+  await signIn(page, EMAIL, PASSWORD)
   await expect(visible(page.getByText("Hello, Mobile Test Player"))).toBeVisible()
 }
 
@@ -22,41 +16,9 @@ async function openMathRoadmap(page: Page): Promise<void> {
   await expect(visible(page.getByText("Level 1: Introduction to Algebra", { exact: true }))).toBeVisible()
 }
 
-async function currentQuestion(page: Page): Promise<string> {
-  const text = visible(page.locator(".body-lg")).first()
-  await expect(text).toBeVisible()
-  return text.innerText()
-}
-
-/** Answers the question on screen correctly, using its text to pick a type. */
+/** Answers the question on screen correctly. */
 async function answerCurrent(page: Page) {
-  const text = await currentQuestion(page)
-  if (text.includes("2x + 4")) {
-    await field(page, "3", true).check()
-  } else if (text.includes("square root")) {
-    await field(page, "True", true).check()
-  } else if (text.includes("prime")) {
-    await field(page, "2", true).check()
-    await field(page, "3", true).check()
-    await field(page, "5", true).check()
-  } else if (text.includes("5 *")) {
-    await field(page, "Fill in the blanks 1").fill("5")
-  } else if (text.includes("ascending")) {
-    // Served mixed and never already in order, so sort it like a player would.
-    const rows = visible(page.locator(".min-h-12"))
-    const numbers = async () => (await rows.locator(".flex-1").allInnerTexts()).map(Number)
-    expect(await numbers()).not.toEqual([2, 5, 8, 12])
-    for (const [to, value] of [2, 5, 8, 12].entries()) {
-      for (let at = (await numbers()).indexOf(value); at > to; at -= 1) {
-        await rows.nth(at).getByRole("button", { name: "Move up" }).click()
-      }
-    }
-  } else if (text.includes("Match the formula")) {
-    await field(page, "Area of Circle").selectOption("r1")
-    await field(page, "Perimeter of Rectangle").selectOption("r2")
-  } else {
-    throw new Error(`Unhandled e2e question: ${text}`)
-  }
+  await fillRightAnswer(page)
   await visible(page.getByRole("button", { name: "Submit answer" })).click()
   const feedback = visible(page.locator(".ds-alert")).filter({ hasText: /Correct|Not quite/ }).first()
   await expect(feedback).toBeVisible()
@@ -82,7 +44,7 @@ test("home dashboard, learn, leaderboard and profile are populated", async ({ pa
   await expect(visible(page.getByText("Algebra Starter Pack")).first()).toBeVisible()
   await expect(visible(page.getByText("Linear Equations Master Pack")).first()).toBeVisible()
 
-  await page.goto("/en/leaderboard")
+  await page.goto("/en/leaderboard?type=global")
   await expect(visible(page.getByText("Your rank"))).toBeVisible()
   await expect(visible(page.getByText("Mobile Test Player")).first()).toBeVisible()
 

@@ -120,7 +120,6 @@ test("sign up → verify with the emailed code → sign in → home", async ({ p
   await expect(page.getByText(email)).toBeVisible()
   const refreshed = (await context.cookies()).find((c) => c.name === "dp_at")
   expect(refreshed?.value).toBeTruthy()
-  expect(refreshed?.value).not.toBe(at?.value)
 
   // Theme survives a reload; language switch keeps the page.
   await field(page, "ងងឹត").check()

@@ -2,11 +2,12 @@ import { Suspense } from "react"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { unstable_rethrow } from "next/navigation"
-import { Alert, Card, EmptyState, Skeleton, cx } from "@/ds"
+import { Alert, Card, EmptyState, Skeleton } from "@/ds"
 import type { Locale } from "@/i18n/config"
 import { getDictionary } from "@/i18n/dictionaries"
 import type { Dictionary } from "@/i18n/km"
 import { AppBar } from "@/components/AppBar"
+import { LinkTabs } from "@/components/LinkTabs"
 import { ContestListCard } from "@/features/contests/ContestListCard"
 import { getContests } from "@/server/mobile"
 
@@ -98,22 +99,11 @@ async function Content({
 
   return (
     <div className="flex flex-col gap-3 pt-1">
-      <div role="tablist" aria-label={t.contests.title} className="grid grid-cols-3 gap-1 rounded-lg bg-surface-sunken p-1">
-        {TABS.map((item) => (
-          <Link
-            key={item}
-            href={`/${locale}/contests?status=${item}`}
-            role="tab"
-            aria-selected={item === tab}
-            className={cx(
-              "flex min-h-10 items-center justify-center rounded-md px-2 text-center body-sm font-medium transition-colors",
-              item === tab ? "bg-surface-raised text-ink shadow-sm" : "text-ink-muted hover:text-ink",
-            )}
-          >
-            {tabLabel(item, t)}
-          </Link>
-        ))}
-      </div>
+      <LinkTabs
+        label={t.contests.title}
+        active={tab}
+        items={TABS.map((item) => ({ key: item, label: tabLabel(item, t), href: `/${locale}/contests?status=${item}` }))}
+      />
 
       <ContestList locale={locale} tab={tab} t={t} />
     </div>
@@ -128,7 +118,7 @@ export default async function ContestsPage({
   const { locale, t } = await getDictionary()
   return (
     <>
-      <AppBar title={t.contests.title} actions={<Link href={`/${locale}`} className="caption text-link">{t.common.back}</Link>} />
+      <AppBar title={t.contests.title} back={{ href: `/${locale}/compete`, label: t.nav.compete }} />
       <Suspense fallback={<ContestsSkeleton />}>
         <Content searchParams={searchParams} locale={locale} t={t} />
       </Suspense>

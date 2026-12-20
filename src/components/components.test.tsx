@@ -53,6 +53,8 @@ describe("app helpers", () => {
     expect(isTabActive("/km/play/session", "km", "/learn")).toBe(true)
     expect(isTabActive("/en/play", "en", "/learn")).toBe(true)
     expect(isTabActive("/km/learning", "km", "/learn")).toBe(false)
+    for (const page of ["/km/compete", "/km/battles/1", "/km/exams", "/km/contests/1/play"]) expect(isTabActive(page, "km", "/compete")).toBe(true)
+    expect(isTabActive("/km/battles/1", "km", "")).toBe(false)
   })
 
   it("detects iOS Safari only when not installed and not another iOS browser", () => {

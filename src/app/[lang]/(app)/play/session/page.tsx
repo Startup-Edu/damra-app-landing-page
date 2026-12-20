@@ -80,7 +80,7 @@ export default async function PlaySessionPage() {
   const { locale, t } = await getDictionary()
   return (
     <>
-      <AppBar title={t.play.title} actions={<Link href={`/${locale}/learn`} className="caption text-link">{t.play.backToLearn}</Link>} />
+      <AppBar title={t.play.title} back={{ href: `/${locale}/learn`, label: t.learn.title }} />
       <Suspense fallback={<SessionSkeleton />}>
         <SessionContent locale={locale} t={t} />
       </Suspense>

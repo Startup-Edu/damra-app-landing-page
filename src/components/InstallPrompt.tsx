@@ -76,7 +76,7 @@ export function InstallPrompt({ labels, bottomClass }: { labels: InstallLabels; 
   }
 
   return (
-    <div className={`fixed inset-x-0 z-[1500] flex justify-center px-4 ${bottomClass ?? "bottom-[calc(64px+env(safe-area-inset-bottom))]"}`}>
+    <div className={`fixed inset-x-0 z-[1500] flex justify-center px-4 ${bottomClass ?? "bottom-[calc(64px+env(safe-area-inset-bottom))] md:bottom-4 md:left-56"}`}>
       <Toast title={labels.title} description={event ? labels.desc : labels.iosHint}>
         {event ? (
           <Button

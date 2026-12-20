@@ -1,3 +1,4 @@
+import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { defineConfig, devices } from "@playwright/test"
@@ -10,6 +11,9 @@ import { defineConfig, devices } from "@playwright/test"
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const API_DIR = path.resolve(HERE, "../damra-app-api")
 const SECRET = "e2e-shared-secret-that-is-long-enough-0123456789"
+
+/** The last email the API would have sent (see e2e/no-email.cjs). */
+export const MAIL_FILE = path.join(os.tmpdir(), "damra-e2e-mail.json")
 
 export default defineConfig({
   testDir: "./e2e",
@@ -41,6 +45,11 @@ export default defineConfig({
         // Made-up: the API refuses placeholder mail settings before it reaches the no-send transport.
         SMTP_USER: "e2e@example.test",
         SMTP_PASS: "e2e-not-a-real-password",
+        E2E_MAIL_FILE: MAIL_FILE,
+        // Photos go to the local disk, never to the real bucket.
+        STORAGE_DRIVER: "local",
+        API_URL: "http://localhost:3100",
+        PLAY_URL: "http://localhost:3102",
       },
     },
     {
