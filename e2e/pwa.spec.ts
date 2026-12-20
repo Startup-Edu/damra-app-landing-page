@@ -12,7 +12,7 @@ test("manifest, service worker and security headers are hardened", async ({ requ
   expect(manifest.shortcuts.map((shortcut: { url: string }) => shortcut.url)).toEqual(["/learn", "/leaderboard", "/wallet"])
 
   const sw = await (await request.get("/sw.js")).text()
-  expect(sw).toContain('const VERSION = "v2"')
+  expect(sw).toContain('const VERSION = "v3"')
   expect(sw).toContain("SKIP_WAITING")
   expect(sw).toContain("Promise.allSettled")
 

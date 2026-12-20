@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Home, BookOpen, Swords, Trophy, UserRound, type LucideIcon } from "lucide-react"
 import { cx } from "@/ds"
+import { Brand } from "@/components/Logo"
 import type { Locale } from "@/i18n/config"
 
 export interface NavLabels {
@@ -38,7 +39,7 @@ export function BottomNavView({ locale, labels, pathname }: { locale: Locale; la
       aria-label={labels.label}
       className="fixed inset-x-0 bottom-0 z-[1100] border-t border-line bg-surface-raised pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:p-3"
     >
-      <p className="h3 hidden px-3 py-3 font-bold text-ink md:block">Damra</p>
+      <Brand className="px-3 py-3 max-md:hidden" />
       <ul className="mx-auto grid max-w-md grid-cols-5 md:flex md:flex-col md:gap-1">
         {TABS.map(({ key, path, icon: Icon }) => {
           const active = pathname !== null && isTabActive(pathname, locale, path)

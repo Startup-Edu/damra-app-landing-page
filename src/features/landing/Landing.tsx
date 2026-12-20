@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { ArrowUpDown, CircleCheckBig, ClipboardCheck, Coins, Link2, ListChecks, Map, Medal, Swords, TextCursorInput, ToggleLeft, Trophy } from "lucide-react"
 import { Icon, buttonClass, cx } from "@/ds"
+import { Brand } from "@/components/Logo"
 import type { Locale } from "@/i18n/config"
 import type { Dictionary } from "@/i18n/km"
 import { DASHBOARD_URL } from "@/lib/site"
@@ -44,7 +45,7 @@ export function Landing({ locale, t }: { locale: Locale; t: Dictionary }) {
     <>
       <header className="sticky top-0 z-10 bg-surface pt-[env(safe-area-inset-top)] shadow-xs">
         <div className={cx(WIDTH, "flex h-16 items-center gap-2")}>
-          <span className="h3 mr-auto font-bold text-ink">{t.appName}</span>
+          <Brand className="mr-auto" />
           <nav aria-label={l.nav.label} className="mr-4 hidden gap-6 lg:flex">
             {keysOf(sections).map((id) => (
               <a key={id} href={`#${id}`} className="label py-2 text-ink-muted hover:text-ink">

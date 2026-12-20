@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config"
 import { getDictionary } from "@/i18n/dictionaries"
 import type { Dictionary } from "@/i18n/km"
 import { AppBar } from "@/components/AppBar"
+import { Brand } from "@/components/Logo"
 import { StatTile } from "@/components/StatTile"
 import { optional } from "@/lib/action-utils"
 import { formatNumber } from "@/lib/display"
@@ -194,7 +195,15 @@ export default async function HomePage() {
   const { locale, t } = await getDictionary()
   return (
     <>
-      <AppBar title={t.appName} />
+      {/* From tablet size up, the side menu shows the logo. */}
+      <AppBar
+        title={
+          <>
+            <Brand className="md:hidden" />
+            <span className="max-md:hidden">{t.nav.home}</span>
+          </>
+        }
+      />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent locale={locale} t={t} />
       </Suspense>
