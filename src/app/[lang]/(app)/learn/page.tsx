@@ -67,7 +67,7 @@ async function Categories({ locale, t }: { locale: Locale; t: Dictionary }) {
         <li key={category.id}>
           <Link
             href={`/${locale}/learn/${category.id}`}
-            className="flex min-h-20 items-center justify-between gap-3 rounded-lg border border-line bg-surface-raised p-4 transition-colors hover:bg-surface-hover"
+            className="flex min-h-20 items-center justify-between gap-3 rounded-lg bg-surface-raised p-4 transition-colors hover:bg-surface-hover"
           >
             <div className="min-w-0">
               <p className="body font-medium text-ink">{category.name}</p>

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import en from "@/i18n/en"
 import type { ServedQuestion } from "@/features/play/types"
+import { focusManager } from "@tanstack/react-query"
 import { LiveQueries } from "@/lib/live"
 import { BattleRoom, mergeBattle, type BattleRoomProps } from "./BattleRoom"
 import type { BattlePlayer, BattleState } from "./types"
@@ -140,6 +141,17 @@ describe("BattleRoom", () => {
     answerAction.mockResolvedValue({ ok: true, battle: state({ currentQuestionIndex: 2, currentQuestion: null, myFinished: true }) })
     await answerTrue()
     expect(screen.getByText(en.battles.finished)).toBeTruthy()
+  })
+
+  it("doesn't ask while the tab is hidden, and asks at once when the player is back", async () => {
+    show(state())
+    act(() => focusManager.setFocused(false))
+    await poll()
+    await poll()
+    expect(fetch).not.toHaveBeenCalled()
+    await act(async () => focusManager.setFocused(true))
+    expect(fetch).toHaveBeenCalledTimes(1)
+    focusManager.setFocused(undefined)
   })
 
   it("says when the connection is lost, and stops asking once the battle is over", async () => {

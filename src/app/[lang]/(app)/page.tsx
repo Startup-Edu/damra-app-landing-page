@@ -176,7 +176,7 @@ async function HomeContent({ locale, t }: { locale: Locale; t: Dictionary }) {
               <li key={collection.id}>
                 <Link
                   href={`/${locale}/learn/${collection.id}`}
-                  className="flex h-full flex-col justify-between gap-2 rounded-lg border border-line bg-surface-raised p-3 transition-colors hover:bg-surface-hover"
+                  className="flex h-full flex-col justify-between gap-2 rounded-lg bg-surface-raised p-3 transition-colors hover:bg-surface-hover"
                 >
                   <span className="body-sm font-medium text-ink">{collection.name}</span>
                   <span className="caption text-ink-muted">

@@ -54,7 +54,7 @@ async function OpenBattles({ locale, t }: { locale: Locale; t: Dictionary }) {
               </p>
               <Badge tone={battle.status === "WAITING" ? "info" : "danger"}>{battle.status === "WAITING" ? t.battles.waiting : t.battles.running}</Badge>
             </div>
-            <Link href={`/${locale}/battles/${battle.battleId}`} className={buttonClass({ variant: "primary", size: "lg" })}>
+            <Link href={`/${locale}/battles/${battle.battleId}`} className={buttonClass({ variant: battle.status === "WAITING" ? "secondary" : "primary", size: "lg" })}>
               {t.battles.open}
             </Link>
           </li>
@@ -129,7 +129,7 @@ export default async function CompetePage({ searchParams }: { searchParams: Quer
             <Card>
               <p className="body-sm text-ink-muted">{t.exams.intro}</p>
               <div className="mt-4 flex flex-col gap-2">
-                <Link href={`/${locale}/exams/join`} className={buttonClass({ variant: "primary", size: "lg", fullWidth: true })}>
+                <Link href={`/${locale}/exams/join`} className={buttonClass({ variant: "secondary", size: "lg", fullWidth: true })}>
                   {t.exams.enterCode}
                 </Link>
                 <Link href={`/${locale}/exams`} className={buttonClass({ variant: "secondary", size: "lg", fullWidth: true })}>

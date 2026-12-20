@@ -51,7 +51,7 @@ async function Content({ searchParams, locale, t }: { searchParams: Query; local
       ) : (
         <>
           <Card>
-            <ul className="-my-2 divide-y divide-line">
+            <ul className="-my-2">
               {data.items.map((item) => (
                 <li key={item.id}>
                   <Link href={`/${locale}${PAGE_OF[type]}/${item.id}`} className="flex min-h-16 items-center gap-3 py-2 hover:text-primary-text">

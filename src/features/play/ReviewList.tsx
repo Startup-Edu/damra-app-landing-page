@@ -12,11 +12,11 @@ export function ReviewList({ review, locale, labels }: { review: ReviewItem[]; l
   if (review.length === 0) return null
   return (
     <Card title={labels.review} description={labels.reviewDesc}>
-      <ol className="flex flex-col gap-4">
+      <ol className="flex flex-col gap-8">
         {review.map((item) => {
           const explanation = localizedText(locale, item.explanationEn, item.explanationKh)
           return (
-            <li key={`${item.index}-${item.questionId}`} className="border-b border-line pb-4 last:border-0 last:pb-0">
+            <li key={`${item.index}-${item.questionId}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="body-sm flex min-w-0 gap-1 font-medium text-ink">
                   <span>{item.index + 1}.</span>

@@ -3,7 +3,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { unstable_rethrow } from "next/navigation"
 import { ChevronLeft, ChevronRight, Trophy } from "lucide-react"
-import { Alert, Badge, Card, EmptyState, Skeleton, buttonClass } from "@/ds"
+import { Alert, Card, EmptyState, Skeleton, buttonClass } from "@/ds"
 import { format } from "@/i18n/config"
 import type { Locale } from "@/i18n/config"
 import { getDictionary } from "@/i18n/dictionaries"
@@ -129,7 +129,7 @@ async function Content({ searchParams, locale, t }: { searchParams: Promise<Reco
         </Card>
       ) : (
         <Card>
-          <ol className="flex flex-col divide-y divide-line">
+          <ol className="flex flex-col gap-1">
             {data.items.map((entry) => (
               <li key={entry.userId} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
                 <span className="caption w-7 shrink-0 text-center tabular-nums text-ink-muted">#{entry.rank}</span>
@@ -137,12 +137,12 @@ async function Content({ searchParams, locale, t }: { searchParams: Promise<Reco
                 <div className="min-w-0 flex-1">
                   <p className="body-sm truncate font-medium text-ink">{entry.name}</p>
                   <p className="caption text-ink-muted">
-                    {entry.quizzesPlayed} {t.leaderboard.quizzes} · {formatNumber(entry.xp, locale)} XP
+                    {entry.quizzesPlayed} {entry.quizzesPlayed === 1 ? t.leaderboard.quiz : t.leaderboard.quizzes} · {formatNumber(entry.xp, locale)} XP
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="body-sm font-medium tabular-nums text-ink">{formatNumber(entry.totalScore, locale)}</p>
-                  <Badge tone="neutral">{t.leaderboard.score}</Badge>
+                  <p className="caption text-ink-muted">{t.leaderboard.score}</p>
                 </div>
               </li>
             ))}

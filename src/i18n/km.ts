@@ -379,6 +379,7 @@ const km = {
     coins: "កាក់",
     xp: "XP",
     score: "ពិន្ទុ",
+    quiz: "ការលេង",
     quizzes: "ការលេង",
     accuracy: "ភាពត្រឹមត្រូវ",
     empty: "មិនទាន់មានអ្នកលេងទេ",
